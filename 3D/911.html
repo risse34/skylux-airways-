@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Future of Speed</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Hero Section -->
+  <section class="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-content">
+      <h1>THE FUTURE OF SPEED</h1>
+      <button class="cta">Explore Team</button>
+    </div>
+  </section>
+
+  <!-- About Racer -->
+  <section class="about">
+    <h2>Meet the Racer</h2>
+    <div class="stats">
+      <div class="stat"><span class="counter" data-target="52">0</span> Wins</div>
+      <div class="stat"><span class="counter" data-target="4">0</span> Championships</div>
+      <div class="stat"><span class="counter" data-target="370">0</span> km/h Top Speed</div>
+    </div>
+  </section>
+
+  <!-- Car Performance -->
+  <section class="performance">
+    <h2>Car Performance</h2>
+    <div id="performance-canvas"></div>
+    <div class="specs">
+      <div class="spec">Engine</div>
+      <div class="spec">Aerodynamics</div>
+      <div class="spec">Horsepower</div>
+      <div class="spec">Top Speed</div>
+    </div>
+  </section>
+
+  <!-- Racing Experience -->
+  <section class="experience">
+    <h2>Feel the Race</h2>
+    <div id="race-canvas"></div>
+  </section>
+
+  <!-- Gallery -->
+  <section class="gallery">
+    <h2>F1 Moments</h2>
+    <div class="gallery-grid">
+      <img src="assets/textures/track.jpg" alt="Race moment">
+      <img src="assets/textures/neon.png" alt="Speed lines">
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="cta-final">
+    <h2>JOIN THE RACE</h2>
+    <button class="cta glow">Sign Up</button>
+  </section>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

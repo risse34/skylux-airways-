@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BikeZone – Find Your Ride</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #1a8a7a;
+    --teal-light: #21a99b;
+    --teal-dark: #136b5e;
+    --bg: #f5f6f8;
+    --white: #ffffff;
+    --text: #1a1e2e;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --card-bg: #eef0f4;
+    --accent: #e63946;
+    --shadow-hover: 0 10px 40px rgba(0,0,0,0.13);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+  /* NAVBAR */
+  nav { background: var(--white); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+  .nav-inner { max-width: 1260px; margin: auto; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 62px; }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.9rem; letter-spacing: 2px; color: var(--teal); text-decoration: none; }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 26px; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--text); font-weight: 500; font-size: 0.88rem; transition: color .2s; }
+  .nav-links a:hover { color: var(--teal); }
+  .nav-right { display: flex; gap: 10px; align-items: center; }
+  .btn-ghost { background: transparent; border: 1.5px solid var(--border); color: var(--text); padding: 7px 18px; border-radius: 8px; font-weight: 600; font-size: 0.84rem; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: border-color .2s, color .2s; }
+  .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+  .btn-primary { background: var(--teal); color: #fff; border: none; padding: 8px 20px; border-radius: 8px; font-weight: 600; font-size: 0.84rem; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background .2s; }
+  .btn-primary:hover { background: var(--teal-dark); }
+
+  /* HERO */
+  .hero { background: linear-gradient(140deg, #0d1f1c 0%, #0f3028 55%, #0a2a22 100%); color: #fff; padding: 72px 28px 64px; position: relative; overflow: hidden; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 65% 45%, rgba(26,138,122,0.22) 0%, transparent 65%); pointer-events: none; }
+  .hero-inner { max-width: 1260px; margin: auto; display: flex; align-items: center; gap: 60px; position: relative; z-index: 1; }
+  .hero-text { flex: 1; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(26,138,122,0.25); border: 1px solid rgba(26,138,122,0.4); color: var(--teal-light); font-size: 0.78rem; font-weight: 600; padding: 4px 12px; border-radius: 30px; margin-bottom: 18px; letter-spacing: .5px; text-transform: uppercase; }
+  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.8rem, 5vw, 4.6rem); letter-spacing: 2px; line-height: 1.03; margin-bottom: 18px; }
+  .hero h1 span { color: var(--teal-light); }
+  .hero p { font-size: 1rem; color: rgba(255,255,255,0.68); margin-bottom: 32px; line-height: 1.7; max-width: 480px; }
+  .hero-search { display: flex; max-width: 480px; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; overflow: hidden; }
+  .hero-search input { flex: 1; background: transparent; border: none; padding: 13px 18px; color: #fff; font-size: 0.93rem; font-family: 'DM Sans', sans-serif; outline: none; }
+  .hero-search input::placeholder { color: rgba(255,255,255,0.4); }
+  .hero-search button { background: var(--teal); border: none; color: #fff; padding: 13px 24px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; transition: background .2s; white-space: nowrap; }
+  .hero-search button:hover { background: var(--teal-dark); }
+  .hero-stats { display: flex; gap: 32px; margin-top: 30px; flex-wrap: wrap; }
+  .hero-stat .num { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: #fff; }
+  .hero-stat .lbl { font-size: 0.73rem; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .hero-img { flex: 0 0 400px; display: flex; align-items: center; justify-content: center; }
+  .hero-img img { width: 100%; max-width: 400px; filter: drop-shadow(0 20px 50px rgba(0,0,0,0.5)); animation: floatBike 4s ease-in-out infinite; }
+  @keyframes floatBike { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  /* STATS STRIP */
+  .stats-strip { background: linear-gradient(90deg, var(--teal-dark), var(--teal)); color: #fff; }
+  .stats-inner { max-width: 1260px; margin: auto; display: flex; justify-content: space-around; padding: 20px 28px; flex-wrap: wrap; gap: 16px; }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 1px; display: block; }
+  .stat-label { font-size: 0.76rem; opacity: .75; }
+
+  /* SECTIONS */
+  .section-wrap { max-width: 1260px; margin: auto; padding: 48px 28px 28px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .section-header h2 { font-size: 1.48rem; font-weight: 700; }
+  .see-all { color: var(--teal); font-weight: 600; font-size: 0.88rem; text-decoration: none; transition: opacity .2s; }
+  .see-all:hover { opacity: .75; }
+
+  /* TABS */
+  .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 28px; }
+  .tab { padding: 9px 20px; font-size: 0.84rem; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: color .2s, border-color .2s; text-transform: uppercase; letter-spacing: .4px; }
+  .tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* FEATURED BIKE CARDS */
+  .bikes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 20px; }
+  .bike-card { background: var(--white); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; transition: box-shadow .25s, transform .25s; cursor: pointer; position: relative; }
+  .bike-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-5px); }
+  .card-img-wrap { background: var(--card-bg); height: 196px; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: hidden; }
+  .card-img-wrap img { max-height: 152px; max-width: 100%; object-fit: contain; transition: transform .35s; }
+  .bike-card:hover .card-img-wrap img { transform: scale(1.07); }
+  .badge { position: absolute; top: 12px; left: 12px; color: #fff; font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; letter-spacing: .4px; text-transform: uppercase; }
+  .badge.electric { background: var(--teal); }
+  .badge.hot { background: var(--accent); }
+  .badge.upcoming { background: #7c3aed; }
+  .card-body { padding: 16px 18px 18px; }
+  .bike-name { font-size: 0.97rem; font-weight: 700; margin-bottom: 4px; }
+  .bike-price { font-size: 1.08rem; font-weight: 700; }
+  .bike-price span { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+  .price-note { font-size: 0.74rem; color: var(--muted); margin-bottom: 14px; }
+  .btn-outline { display: block; width: 100%; border: 1.5px solid var(--teal); color: var(--teal); background: transparent; border-radius: 8px; padding: 9px 0; font-size: 0.84rem; font-weight: 600; cursor: pointer; text-align: center; font-family: 'DM Sans', sans-serif; transition: background .2s, color .2s; }
+  .btn-outline:hover { background: var(--teal); color: #fff; }
+
+  /* OFFER CARDS */
+  .offer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; }
+  .offer-card { background: var(--white); border-radius: 12px; border: 1px solid var(--border); overflow: hidden; cursor: pointer; transition: box-shadow .25s, transform .25s; }
+  .offer-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-4px); }
+  .offer-img { background: var(--card-bg); height: 170px; display: flex; align-items: center; justify-content: center; padding: 16px; overflow: hidden; position: relative; }
+  .offer-img img { max-height: 136px; max-width: 100%; object-fit: contain; transition: transform .3s; }
+  .offer-card:hover .offer-img img { transform: scale(1.07); }
+  .offer-tag { position: absolute; top: 10px; left: 10px; background: rgba(26,138,122,0.88); color: #fff; font-size: 0.67rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; letter-spacing: .4px; text-transform: uppercase; }
+  .offer-body { padding: 13px 15px 15px; }
+  .offer-name { font-size: 0.92rem; font-weight: 700; margin-bottom: 3px; }
+  .offer-price { font-size: 1.02rem; font-weight: 700; margin-bottom: 10px; }
+  .offer-price span { color: var(--muted); font-size: 0.78rem; font-weight: 400; }
+  .btn-link { color: var(--teal); font-weight: 600; font-size: 0.86rem; background: none; border: none; cursor: pointer; font-family: 'DM Sans', sans-serif; padding: 0; }
+  .btn-link:hover { text-decoration: underline; }
+
+  /* BRANDS */
+  .brands-grid { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--white); }
+  .brand-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 12px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); cursor: pointer; transition: background .2s; gap: 10px; }
+  .brand-cell:nth-child(5n) { border-right: none; }
+  .brand-cell:nth-last-child(-n+5) { border-bottom: none; }
+  .brand-cell:hover { background: #f0faf8; }
+  .brand-logo { height: 40px; max-width: 96px; object-fit: contain; filter: grayscale(25%); transition: filter .25s, transform .25s; }
+  .brand-cell:hover .brand-logo { filter: grayscale(0%); transform: scale(1.08); }
+  .brand-name { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+
+  /* FOOTER */
+  footer { background: #111827; color: rgba(255,255,255,0.65); padding: 48px 28px 24px; margin-top: 48px; }
+  .footer-inner { max-width: 1260px; margin: auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 36px; margin-bottom: 32px; }
+  .footer-brand p { margin-top: 10px; font-size: 0.84rem; line-height: 1.65; max-width: 250px; }
+  footer h4 { color: #fff; font-size: 0.86rem; font-weight: 700; margin-bottom: 14px; }
+  footer ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  footer ul a { color: rgba(255,255,255,0.55); text-decoration: none; font-size: 0.83rem; transition: color .2s; }
+  footer ul a:hover { color: var(--teal-light); }
+  .footer-bottom { max-width: 1260px; margin: auto; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 18px; display: flex; justify-content: space-between; font-size: 0.78rem; flex-wrap: wrap; gap: 8px; }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+  .bike-card, .offer-card { animation: fadeUp .45s ease both; }
+  .bike-card:nth-child(1){animation-delay:.04s} .bike-card:nth-child(2){animation-delay:.1s}
+  .bike-card:nth-child(3){animation-delay:.16s} .bike-card:nth-child(4){animation-delay:.22s}
+
+  /* RESPONSIVE */
+  @media(max-width:960px){ .hero-img{display:none;} .brands-grid{grid-template-columns:repeat(3,1fr);} .brand-cell:nth-child(5n){border-right:1px solid var(--border);} .brand-cell:nth-child(3n){border-right:none;} .footer-inner{grid-template-columns:1fr 1fr;} .nav-links{display:none;} }
+  @media(max-width:600px){ .hero{padding:44px 18px;} .section-wrap{padding:36px 16px 16px;} .brands-grid{grid-template-columns:repeat(2,1fr);} .footer-inner{grid-template-columns:1fr;} }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="#">Bike<span>Zone</span></a>
+    <ul class="nav-links">
+      <li><a href="#">New Bikes</a></li>
+      <li><a href="#">Used Bikes</a></li>
+      <li><a href="#">Compare</a></li>
+      <li><a href="#">Electric</a></li>
+      <li><a href="#">News &amp; Reviews</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="btn-ghost">Sign In</button>
+      <button class="btn-primary">Sell Your Bike</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-tag">🏍️ India's #1 Bike Portal</div>
+      <h1>Find Your<br><span>Perfect Ride</span></h1>
+      <p>Explore 500+ bikes from top brands. Compare prices, specs and get the best on-road deal near you.</p>
+      <div class="hero-search">
+        <input type="text" placeholder="Search by brand, model or budget…" />
+        <button>Search</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">500+</div><div class="lbl">Bike Models</div></div>
+        <div class="hero-stat"><div class="num">30+</div><div class="lbl">Top Brands</div></div>
+        <div class="hero-stat"><div class="num">10L+</div><div class="lbl">Happy Riders</div></div>
+      </div>
+    </div>
+    <div class="hero-img">
+      <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80" alt="Bajaj Pulsar N160">
+    </div>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat"><span class="stat-num">500+</span><span class="stat-label">Bike Models</span></div>
+    <div class="stat"><span class="stat-num">30+</span><span class="stat-label">Top Brands</span></div>
+    <div class="stat"><span class="stat-num">10L+</span><span class="stat-label">Happy Riders</span></div>
+    <div class="stat"><span class="stat-num">₹50K–25L</span><span class="stat-label">Price Range</span></div>
+  </div>
+</div>
+
+<!-- FEATURED BIKES -->
+<div class="section-wrap">
+  <div class="section-header">
+    <h2>Featured Bikes</h2>
+    <a href="#" class="see-all">All Featured &rsaquo;</a>
+  </div>
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab(this,'trending')">Trending</div>
+    <div class="tab" onclick="switchTab(this,'popular')">Popular</div>
+    <div class="tab" onclick="switchTab(this,'electric')">Electric</div>
+    <div class="tab" onclick="switchTab(this,'upcoming')">Upcoming</div>
+  </div>
+
+  <!-- TRENDING -->
+  <div id="tab-trending" class="bikes-grid tab-panel">
+    <div class="bike-card">
+      <div class="badge electric">Electric</div>
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/194471/chetak-right-side-view-4.png?isig=0&q=80" alt="Bajaj Chetak">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">Bajaj Chetak</div>
+        <div class="bike-price">₹ 1,09,957 <span>Onwards</span></div>
+        <div class="price-note">Avg. Ex-Showroom price</div>
+        <button class="btn-outline">Check On-Road Price</button>
+      </div>
+    </div>
+    <div class="bike-card">
+      <div class="badge electric">Electric</div>
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/1056x594/n/cw/ec/202879/iqube-right-side-view-66.png?isig=0&q=80" alt="TVS iQube">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">TVS iQube</div>
+        <div class="bike-price">₹ 1,13,245 <span>Onwards</span></div>
+        <div class="price-note">Avg. Ex-Showroom price</div>
+        <button class="btn-outline">Check On-Road Price</button>
+      </div>
+    </div>
+    <div class="bike-card">
+      <div class="badge hot">Hot</div>
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80" alt="Bajaj Pulsar N160">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">Bajaj Pulsar N160</div>
+        <div class="bike-price">₹ 1,16,501 <span>Onwards</span></div>
+        <div class="price-note">Avg. Ex-Showroom price</div>
+        <button class="btn-outline">Check On-Road Price</button>
+      </div>
+    </div>
+    <div class="bike-card">
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/127127/xtreme-right-side-view-4.png?isig=0&q=80" alt="Hero Xtreme 160R">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">Hero Xtreme 160R</div>
+        <div class="bike-price">₹ 1,07,142 <span>Onwards</span></div>
+        <div class="price-note">Avg. Ex-Showroom price</div>
+        <button class="btn-outline">Check On-Road Price</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POPULAR -->
+  <div id="tab-popular" class="bikes-grid tab-panel" style="display:none">
+    <div class="bike-card">
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/169073/xtreme-125r-right-side-view-5.png?isig=0&q=80" alt="Hero Xtreme 125R">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">Hero Xtreme 125R</div>
+        <div class="bike-price">₹ 92,127 <span>Onwards</span></div>
+        <div class="price-note">Avg. Ex-Showroom price</div>
+        <button class="btn-outline">Check On-Road Price</button>
+      </div>
+    </div>
+    <div class="bike-card">
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/1056x594/n/cw/ec/150591/xtreme-160r-4v-right-side-view-2.png?isig=0&q=80" alt="Hero Xtreme 160R 4V">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">Hero Xtreme 160R 4V</div>
+        <div class="bike-price">₹ 1,34,000 <span>Onwards</span></div>
+        <div class="price-note">Avg. Ex-Showroom price</div>
+        <button class="btn-outline">Check On-Road Price</button>
+      </div>
+    </div>
+    <div class="bike-card">
+      <div class="badge hot">Hot</div>
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80" alt="Bajaj Pulsar N160">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">Bajaj Pulsar N160</div>
+        <div class="bike-price">₹ 1,16,501 <span>Onwards</span></div>
+        <div class="price-note">Avg. Ex-Showroom price</div>
+        <button class="btn-outline">Check On-Road Price</button>
+      </div>
+    </div>
+    <div class="bike-card">
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/183651/indie-right-side-view-2.png?isig=0&q=80" alt="River Indie">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">River Indie</div>
+        <div class="bike-price">₹ 1,53,894 <span>Onwards</span></div>
+        <div class="price-note">Avg. Ex-Showroom price</div>
+        <button class="btn-outline">Check On-Road Price</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ELECTRIC -->
+  <div id="tab-electric" class="bikes-grid tab-panel" style="display:none">
+    <div class="bike-card">
+      <div class="badge electric">Electric</div>
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/196993/s1-x-left-side-view-3.png?isig=0&q=80" alt="OLA S1 X">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">OLA S1 X</div>
+        <div class="bike-price">₹ 89,957 <span>Onwards</span></div>
+        <div class="price-note">Avg. Ex-Showroom price</div>
+        <button class="btn-outline">Check On-Road Price</button>
+      </div>
+    </div>
+    <div class="bike-card">
+      <div class="badge electric">Electric</div>
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/194471/chetak-right-side-view-4.png?isig=0&q=80" alt="Bajaj Chetak">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">Bajaj Chetak</div>
+        <div class="bike-price">₹ 1,09,957 <span>Onwards</span></div>
+        <div class="price-note">Avg. Ex-Showroom price</div>
+        <button class="btn-outline">Check On-Road Price</button>
+      </div>
+    </div>
+    <div class="bike-card">
+      <div class="badge electric">Electric</div>
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/1056x594/n/cw/ec/202879/iqube-right-side-view-66.png?isig=0&q=80" alt="TVS iQube">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">TVS iQube</div>
+        <div class="bike-price">₹ 1,13,245 <span>Onwards</span></div>
+        <div class="price-note">Avg. Ex-Showroom price</div>
+        <button class="btn-outline">Check On-Road Price</button>
+      </div>
+    </div>
+    <div class="bike-card">
+      <div class="badge electric">Electric</div>
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/183651/indie-right-side-view-2.png?isig=0&q=80" alt="River Indie">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">River Indie</div>
+        <div class="bike-price">₹ 1,53,894 <span>Onwards</span></div>
+        <div class="price-note">Avg. Ex-Showroom price</div>
+        <button class="btn-outline">Check On-Road Price</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPCOMING -->
+  <div id="tab-upcoming" class="bikes-grid tab-panel" style="display:none">
+    <div class="bike-card">
+      <div class="badge upcoming">Upcoming</div>
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/1056x594/n/cw/ec/150591/xtreme-160r-4v-right-side-view-2.png?isig=0&q=80" alt="Hero Xtreme 160R 4V 2026">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">Hero Xtreme 160R 4V 2026</div>
+        <div class="bike-price">₹ 1,34,000 <span>Expected</span></div>
+        <div class="price-note">Expected Ex-Showroom price</div>
+        <button class="btn-outline">Get Alert</button>
+      </div>
+    </div>
+    <div class="bike-card">
+      <div class="badge upcoming">Upcoming</div>
+      <div class="card-img-wrap">
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80" alt="Bajaj Pulsar N160 2026">
+      </div>
+      <div class="card-body">
+        <div class="bike-name">Bajaj Pulsar N160 2026</div>
+        <div class="bike-price">₹ 1,20,000 <span>Expected</span></div>
+        <div class="price-note">Expected Ex-Showroom price</div>
+        <button class="btn-outline">Get Alert</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- GET OFFERS ON POPULAR BIKES -->
+<div class="section-wrap" style="padding-top:8px">
+  <div class="section-header">
+    <h2>Get Offers on Popular Bikes</h2>
+    <a href="#" class="see-all">All Popular &rsaquo;</a>
+  </div>
+  <div class="offer-grid">
+    <div class="offer-card">
+      <div class="offer-img">
+        <span class="offer-tag">OLA S1 X</span>
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/196993/s1-x-left-side-view-3.png?isig=0&q=80" alt="OLA S1 X">
+      </div>
+      <div class="offer-body">
+        <div class="offer-name">OLA S1 X</div>
+        <div class="offer-price">₹ 89,957 <span>Onwards</span></div>
+        <button class="btn-link">Get Best Offer →</button>
+      </div>
+    </div>
+    <div class="offer-card">
+      <div class="offer-img">
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/183651/indie-right-side-view-2.png?isig=0&q=80" alt="River Indie">
+      </div>
+      <div class="offer-body">
+        <div class="offer-name">River Indie</div>
+        <div class="offer-price">₹ 1,53,894 <span>Onwards</span></div>
+        <button class="btn-link">Get Best Offer →</button>
+      </div>
+    </div>
+    <div class="offer-card">
+      <div class="offer-img">
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/169073/xtreme-125r-right-side-view-5.png?isig=0&q=80" alt="Hero Xtreme 125R">
+      </div>
+      <div class="offer-body">
+        <div class="offer-name">Hero Xtreme 125R</div>
+        <div class="offer-price">₹ 92,127 <span>Onwards</span></div>
+        <button class="btn-link">Get Best Offer →</button>
+      </div>
+    </div>
+    <div class="offer-card">
+      <div class="offer-img">
+        <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/127127/xtreme-right-side-view-4.png?isig=0&q=80" alt="Hero Xtreme 160R">
+      </div>
+      <div class="offer-body">
+        <div class="offer-name">Hero Xtreme 160R</div>
+        <div class="offer-price">₹ 1,07,142 <span>Onwards</span></div>
+        <button class="btn-link">Get Best Offer →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BROWSE BY BRAND -->
+<div class="section-wrap" style="padding-bottom:52px">
+  <div class="section-header">
+    <h2>Browse Bikes By</h2>
+  </div>
+  <div class="tabs" style="margin-bottom:22px">
+    <div class="tab active">Brand</div>
+    <div class="tab">Budget</div>
+    <div class="tab">Displacement</div>
+    <div class="tab">Body Style</div>
+  </div>
+  <div class="brands-grid">
+    <div class="brand-cell">
+      <img class="brand-logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/TVS_Motor_Company_Logo.svg/200px-TVS_Motor_Company_Logo.svg.png" alt="TVS">
+      <span class="brand-name">TVS</span>
+    </div>
+    <div class="brand-cell">
+      <img class="brand-logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Royal_Enfield_logo.svg/200px-Royal_Enfield_logo.svg.png" alt="Royal Enfield">
+      <span class="brand-name">Royal Enfield</span>
+    </div>
+    <div class="brand-cell">
+      <img class="brand-logo" src="https://upload.wikimedia.org/wikipedia/en/thumb/4/46/Bajaj_Auto_Logo.svg/200px-Bajaj_Auto_Logo.svg.png" alt="Bajaj">
+      <span class="brand-name">Bajaj</span>
+    </div>
+    <div class="brand-cell">
+      <img class="brand-logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Honda.svg/200px-Honda.svg.png" alt="Honda">
+      <span class="brand-name">Honda</span>
+    </div>
+    <div class="brand-cell">
+      <img class="brand-logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Yamaha_Motor_logo.svg/200px-Yamaha_Motor_logo.svg.png" alt="Yamaha">
+      <span class="brand-name">Yamaha</span>
+    </div>
+    <div class="brand-cell">
+      <img class="brand-logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Hero_MotoCorp_Logo.svg/200px-Hero_MotoCorp_Logo.svg.png" alt="Hero">
+      <span class="brand-name">Hero</span>
+    </div>
+    <div class="brand-cell">
+      <img class="brand-logo" src="https://upload.wikimedia.org/wikipedia/en/thumb/b/b0/KTM_Sportmotorcycle_AG_logo.svg/200px-KTM_Sportmotorcycle_AG_logo.svg.png" alt="KTM">
+      <span class="brand-name">KTM</span>
+    </div>
+    <div class="brand-cell">
+      <img class="brand-logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/b/b0/Suzuki_Motor_Corporation_logo.svg/200px-Suzuki_Motor_Corporation_logo.svg.png" alt="Suzuki">
+      <span class="brand-name">Suzuki</span>
+    </div>
+    <div class="brand-cell">
+      <img class="brand-logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Triumph_Motorcycles_logo.svg/200px-Triumph_Motorcycles_logo.svg.png" alt="Triumph">
+      <span class="brand-name">Triumph</span>
+    </div>
+    <div class="brand-cell">
+      <img class="brand-logo" src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Kawasaki_Heavy_Industries_logo.svg/200px-Kawasaki_Heavy_Industries_logo.svg.png" alt="Kawasaki">
+      <span class="brand-name">Kawasaki</span>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="logo" href="#" style="color:var(--teal-light)">Bike<span style="color:var(--accent)">Zone</span></a>
+      <p>India's most trusted platform to buy, sell and compare bikes. Helping riders find their perfect ride since 2010.</p>
+    </div>
+    <div>
+      <h4>Quick Links</h4>
+      <ul>
+        <li><a href="#">New Bikes</a></li>
+        <li><a href="#">Used Bikes</a></li>
+        <li><a href="#">Electric Bikes</a></li>
+        <li><a href="#">Compare Bikes</a></li>
+        <li><a href="#">Bike Reviews</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Brands</h4>
+      <ul>
+        <li><a href="#">Honda</a></li>
+        <li><a href="#">Hero</a></li>
+        <li><a href="#">TVS</a></li>
+        <li><a href="#">Bajaj</a></li>
+        <li><a href="#">Royal Enfield</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4>Company</h4>
+      <ul>
+        <li><a href="#">About Us</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+        <li><a href="#">Advertise</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 BikeZone. All rights reserved.</span>
+    <span>Made with ❤️ for Indian Riders</span>
+  </div>
+</footer>
+
+<script>
+  function switchTab(el, id) {
+    document.querySelectorAll('.bikes-grid + .bikes-grid, .bikes-grid').forEach(p=>{});
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+    var panel = document.getElementById('tab-' + id);
+    if(panel) panel.style.display = 'grid';
+  }
+</script>
+</body>
+</html>

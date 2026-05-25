@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Velocity Quantum | Elite Multi-Grid Ecosystem</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Vector Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Interactive Leaflet Mapping Engine CDN -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#070A13',
+                        glass: 'rgba(11, 15, 30, 0.7)',
+                        cyanic: '#00F0FF',
+                        orchid: '#D946EF',
+                        mutedgray: '#64748B'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #070A13;
+            overflow-x: hidden;
+        }
+        .font-space { font-family: 'Space Grotesk', sans-serif; }
+        .glass-surface {
+            background: rgba(13, 18, 36, 0.75);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+        .neon-shadow-cyan { box-shadow: 0 0 25px rgba(0, 240, 255, 0.2); }
+        .neon-shadow-orchid { box-shadow: 0 0 25px rgba(217, 70, 239, 0.2); }
+        
+        /* Leaflet Dark Matter Custom Overrides */
+        .leaflet-container {
+            background: #090d1a !important;
+        }
+        .leaflet-tile-layer {
+            filter: invert(100%) hue-rotate(180deg) contrast(125%) brightness(90%) saturate(80%);
+        }
+        .leaflet-bar {
+            border: 1px solid rgba(255,255,255,0.1) !important;
+            background: #0d1224 !important;
+        }
+        .leaflet-bar a {
+            background-color: #0d1224 !important;
+            color: #00F0FF !important;
+            border-bottom: 1px solid rgba(255,255,255,0.1) !important;
+        }
+        .leaflet-popup-content-wrapper, .leaflet-popup-tip {
+            background: #0d1224 !important;
+            color: #fff !important;
+            border: 1px solid #00F0FF;
+            border-radius: 12px;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between">
+
+    <!-- MASTER TOP APP HEADER -->
+    <header class="glass-surface sticky top-0 z-[1000] px-5 py-3 border-b border-white/5 mx-4 mt-4 rounded-2xl flex items-center justify-between">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+            <div class="w-10 h-10 bg-gradient-to-tr from-cyanic to-orchid rounded-xl flex items-center justify-center neon-shadow-cyan">
+                <i data-lucide="shield" class="w-5 h-5 text-obsidian stroke-[2.5]"></i>
+            </div>
+            <div>
+                <span class="text-xl font-black tracking-tight font-space bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">VELOCITY RIDE</span>
+                <span class="text-[9px] block text-cyanic font-mono tracking-widest uppercase -mt-0.5">Quantum Logistics OS</span>
+            </div>
+        </div>
+
+        <!-- GLOBAL MULTI-PAGE DESKTOP ROUTER -->
+        <nav class="hidden lg:flex items-center gap-1 bg-black/40 p-1 rounded-xl border border-white/5">
+            <button onclick="switchTab('home')" class="nav-link px-4 py-2 text-xs font-semibold rounded-lg text-cyanic transition">Booking Engine</button>
+            <button onclick="switchTab('history')" class="nav-link px-4 py-2 text-xs font-semibold rounded-lg text-mutedgray hover:text-white transition">Ride Logs</button>
+            <button onclick="switchTab('rewards')" class="nav-link px-4 py-2 text-xs font-semibold rounded-lg text-mutedgray hover:text-white transition">Pass Hub</button>
+            <button onclick="switchTab('enterprise')" class="nav-link px-4 py-2 text-xs font-semibold rounded-lg text-mutedgray hover:text-white transition">Corporate</button>
+            <button onclick="switchTab('support')" class="nav-link px-4 py-2 text-xs font-semibold rounded-lg text-mutedgray hover:text-white transition">Emergency</button>
+        </nav>
+
+        <div class="flex items-center gap-3">
+            <div onclick="toggleSurgeState()" class="cursor-pointer hidden sm:flex items-center gap-2 bg-white/5 px-3 py-1.5 rounded-xl border border-white/5 hover:bg-white/10 transition">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                </span>
+                <span class="text-[11px] font-mono text-slate-300">Surge Status</span>
+            </div>
+            <button onclick="openModal('auth-modal')" class="bg-gradient-to-r from-cyanic to-blue-500 text-obsidian font-extrabold text-xs px-4 py-2.5 rounded-xl shadow-lg hover:brightness-110 transition flex items-center gap-1.5">
+                <i data-lucide="user" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                <span>Profile Node</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- CORE INTERACTIVE GRID CONTEXT -->
+    <main class="flex-grow max-w-[1600px] w-full mx-auto p-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+        
+        <!-- SIDEBAR INTERACTIVE VIEWPORT (PANELS HOOKED VIA ROUTER) -->
+        <div class="col-span-1 lg:col-span-5 flex flex-col gap-4 z-10">
+            
+            <!-- PAGE 1: BOOKING ENGINE WORKFLOW PANELS -->
+            <div id="tab-home" class="tab-content flex flex-col gap-4">
+                
+                <!-- WORKFLOW A: INSTANT GEOLOCATION SEARCH BAR -->
+                <div id="workflow-search" class="glass-surface p-6 rounded-3xl flex flex-col gap-5">
+                    <div>
+                        <span class="text-[10px] bg-cyanic/10 text-cyanic font-bold font-mono px-2 py-0.5 rounded uppercase tracking-wider">Transit Module</span>
+                        <h2 class="text-2xl font-black text-white tracking-tight mt-1 font-space">Deploy Matrix Vectors</h2>
+                        <p class="text-xs text-slate-400">Click anywhere on the live tracking map or input names to sync nodes.</p>
+                    </div>
+
+                    <div class="space-y-3 relative">
+                        <div class="relative">
+                            <span class="absolute left-4 top-4 w-2.5 h-2.5 rounded-full bg-cyanic shadow-[0_0_10px_#00F0FF]"></span>
+                            <input id="input-pickup" oninput="handleSearchSuggest('pickup')" type="text" placeholder="Specify Pickup Location Coordinate..." class="w-full bg-black/50 border border-white/10 focus:border-cyanic/50 text-xs rounded-xl pl-11 pr-10 py-4 text-white placeholder-slate-500 outline-none transition font-medium">
+                            <button onclick="useCurrentLocation()" class="absolute right-3 top-3.5 text-mutedgray hover:text-cyanic transition" title="Locate via GPS"><i data-lucide="crosshair" class="w-4 h-4"></i></button>
+                        </div>
+
+                        <div class="relative">
+                            <span class="absolute left-4 top-4 w-2.5 h-2.5 rounded-full bg-orchid shadow-[0_0_10px_#D946EF]"></span>
+                            <input id="input-drop" oninput="handleSearchSuggest('drop')" type="text" placeholder="Specify Drop Target Coordinate..." class="w-full bg-black/50 border border-white/10 focus:border-orchid/50 text-xs rounded-xl pl-11 pr-4 py-4 text-white placeholder-slate-500 outline-none transition font-medium font-medium">
+                        </div>
+
+                        <!-- FLOATING ACTIVE SEARCH SUGGESTIONS DROP -->
+                        <div id="search-suggestions" class="absolute left-0 right-0 top-[115px] z-[2000] bg-slate-950 border border-white/10 rounded-2xl p-1.5 shadow-2xl hidden max-h-56 overflow-y-auto backdrop-blur-xl"></div>
+                    </div>
+
+                    <!-- REFRESHED CHIPS PRESET GRID -->
+                    <div>
+                        <span class="text-[10px] text-mutedgray font-mono uppercase tracking-wider block mb-2.5">Saved High-Frequency Hubs</span>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="selectQuickLocation(11.0168, 76.9558, 'Tech Core Alpha')" class="text-left p-3 bg-white/5 hover:bg-white/10 rounded-xl border border-white/5 transition flex items-center gap-2.5 group">
+                                <div class="p-1.5 bg-cyanic/10 rounded-lg group-hover:bg-cyanic/20 transition"><i data-lucide="building-2" class="w-4 h-4 text-cyanic"></i></div>
+                                <div class="truncate"><span class="text-xs font-bold text-slate-200 block truncate">Tech Core Alpha</span><span class="text-[10px] text-mutedgray block">Gandhipuram Node</span></div>
+                            </button>
+                            <button onclick="selectQuickLocation(11.0300, 77.0300, 'Aero Terminus T2')" class="text-left p-3 bg-white/5 hover:bg-white/10 rounded-xl border border-white/5 transition flex items-center gap-2.5 group">
+                                <div class="p-1.5 bg-orchid/10 rounded-lg group-hover:bg-orchid/20 transition"><i data-lucide="plane" class="w-4 h-4 text-orchid"></i></div>
+                                <div class="truncate"><span class="text-xs font-bold text-slate-200 block truncate">Aero Terminus T2</span><span class="text-[10px] text-mutedgray block">Peelamedu Transit</span></div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button onclick="calculateRoute()" class="w-full bg-gradient-to-r from-cyanic via-blue-500 to-blue-600 text-obsidian font-black text-xs py-4 rounded-xl shadow-lg hover:brightness-110 transition flex items-center justify-center gap-2 tracking-wider">
+                        <span>SYNCHRONIZE ROUTE PATH</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4 stroke-[2.5]"></i>
+                    </button>
+                </div>
+
+                <!-- WORKFLOW B: FLEET SELECTION DRAWER -->
+                <div id="workflow-options" class="glass-surface p-6 rounded-3xl flex flex-col gap-4 hidden">
+                    <div class="flex items-center justify-between">
+                        <button onclick="resetToSearch()" class="text-mutedgray hover:text-white transition flex items-center gap-1.5 text-xs font-bold">
+                            <i data-lucide="chevron-left" class="w-4 h-4 stroke-[2.5]"></i> Adjust Vectors
+                        </button>
+                        <div id="surge-badge" class="bg-emerald-500/20 text-emerald-400 font-black px-2 py-0.5 rounded text-[10px] tracking-wide uppercase">Standard Multiplier</div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-black text-white font-space">Optimized Allocation Variants</h3>
+                        <p id="route-summary-text" class="text-xs text-cyanic font-mono mt-0.5">Computing physical vectors...</p>
+                    </div>
+
+                    <!-- FLEET TYPE STYLING MATRIX -->
+                    <div class="space-y-3">
+                        <div id="card-bike" onclick="selectVehicle('bike')" class="vehicle-card border-2 border-cyanic bg-cyanic/5 rounded-2xl p-4 flex items-center justify-between cursor-pointer transition shadow-sm">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 bg-cyanic/10 rounded-xl flex items-center justify-center border border-cyanic/20"><i data-lucide="bike" class="w-6 h-6 text-cyanic"></i></div>
+                                <div>
+                                    <span class="font-extrabold text-sm text-white block">Quantum Bike Capsule</span>
+                                    <span class="text-[11px] text-slate-400 flex items-center gap-1"><i data-lucide="zap" class="w-3 h-3 text-cyanic"></i> Beats traffic locks • 1-2 min away</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span id="price-bike" class="text-base font-black text-cyanic block font-space">₹--</span>
+                                <span id="strike-bike" class="text-[10px] text-mutedgray line-through block">₹--</span>
+                            </div>
+                        </div>
+
+                        <div id="card-auto" onclick="selectVehicle('auto')" class="vehicle-card border border-white/5 bg-obsidian rounded-2xl p-4 flex items-center justify-between cursor-pointer transition">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 bg-orchid/10 rounded-xl flex items-center justify-center border border-orchid/20"><i data-lucide="combine" class="w-6 h-6 text-orchid"></i></div>
+                                <div>
+                                    <span class="font-extrabold text-sm text-white block">Velocity EV Auto Fleet</span>
+                                    <span class="text-[11px] text-slate-400 flex items-center gap-1"><i data-lucide="wind" class="w-3 h-3 text-orchid"></i> Fully open ventilation • 3 min away</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span id="price-auto" class="text-base font-black text-orchid block font-space">₹--</span>
+                                <span id="strike-auto" class="text-[10px] text-mutedgray line-through block">₹--</span>
+                            </div>
+                        </div>
+
+                        <div id="card-cab" onclick="selectVehicle('cab')" class="vehicle-card border border-white/5 bg-obsidian rounded-2xl p-4 flex items-center justify-between cursor-pointer transition">
+                            <div class="flex items-center gap-3.5">
+                                <div class="w-12 h-12 bg-blue-500/10 rounded-xl flex items-center justify-center border border-blue-500/20"><i data-lucide="car" class="w-6 h-6 text-blue-400"></i></div>
+                                <div>
+                                    <span class="font-extrabold text-sm text-white block">Velocity Prime Cruiser</span>
+                                    <span class="text-[11px] text-slate-400 flex items-center gap-1"><i data-lucide="snowflake" class="w-3 h-3 text-blue-400"></i> Auto Climate Control • 5 min away</span>
+                                </div>
+                            </div>
+                            <div class="text-right">
+                                <span id="price-cab" class="text-base font-black text-blue-400 block font-space">₹--</span>
+                                <span id="strike-cab" class="text-[10px] text-mutedgray line-through block">₹--</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- VOUCHER PROMO DRAWER -->
+                    <div class="bg-black/40 border border-white/5 p-3.5 rounded-xl flex items-center justify-between">
+                        <div class="flex items-center gap-2.5">
+                            <div class="p-1.5 bg-white/5 rounded-lg text-cyanic"><i data-lucide="ticket-minus" class="w-4 h-4"></i></div>
+                            <div>
+                                <span class="text-xs font-bold text-slate-200 block">Available Campaign Coupon</span>
+                                <span class="text-[10px] text-mutedgray block font-mono">Save flat ₹30 via <strong class="text-cyanic">VELOCITY30</strong></span>
+                            </div>
+                        </div>
+                        <button id="coupon-btn-text" onclick="applyDiscount()" class="bg-cyanic/10 text-cyanic font-bold text-xs px-3 py-1.5 rounded-lg border border-cyanic/20 hover:bg-cyanic hover:text-obsidian transition">APPLY</button>
+                    </div>
+
+                    <button onclick="requestCaptain()" class="w-full bg-gradient-to-r from-cyanic via-blue-500 to-orchid text-obsidian font-black text-xs py-4 rounded-xl shadow-xl hover:brightness-110 transition tracking-wider">
+                        BROADCAST DISPATCH BEACON
+                    </button>
+                </div>
+
+                <!-- WORKFLOW C: SEARCHING & COUPLING LOOP -->
+                <div id="workflow-matching" class="glass-surface p-8 rounded-3xl flex flex-col items-center justify-center text-center gap-6 hidden">
+                    <div class="relative w-28 h-28 flex items-center justify-center">
+                        <div class="absolute inset-0 rounded-full border-4 border-cyanic/10 animate-ping"></div>
+                        <div class="absolute inset-2 rounded-full border-2 border-dashed border-orchid/30 animate-spin" style="animation-duration: 6s;"></div>
+                        <div class="absolute inset-4 bg-gradient-to-tr from-cyanic to-orchid rounded-2xl flex items-center justify-center shadow-2xl">
+                            <i data-lucide="radio" class="w-8 h-8 text-obsidian animate-pulse"></i>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-xl font-black text-white font-space">Coupling Nearest Transponder</h3>
+                        <p class="text-xs text-slate-400 mt-1 max-w-[280px] mx-auto">Locking structural encryption handshake with peripheral navigation grids...</p>
+                    </div>
+
+                    <button onclick="cancelBookingProcess()" class="bg-white/5 border border-white/10 px-5 py-2.5 rounded-xl text-xs font-bold text-slate-400 hover:text-white hover:bg-white/10 transition">
+                        Abort Request Token
+                    </button>
+                </div>
+
+                <!-- WORKFLOW D: LIVE TRIP MANAGEMENT ENGAGED -->
+                <div id="workflow-active" class="glass-surface p-6 rounded-3xl flex flex-col gap-5 hidden">
+                    <div class="flex items-center justify-between border-b border-white/5 pb-4">
+                        <div>
+                            <span class="text-[10px] text-cyanic font-mono uppercase tracking-wider block font-bold">Encrypted Session OTP</span>
+                            <span id="ride-otp" class="text-3xl font-black text-white tracking-widest font-space">----</span>
+                        </div>
+                        <div class="text-right">
+                            <span class="text-[10px] text-mutedgray block font-bold">Locked Value</span>
+                            <span id="active-fare-display" class="text-2xl font-black text-emerald-400 font-space">₹--</span>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-3.5 bg-white/5 p-4 rounded-xl border border-white/5 relative overflow-hidden">
+                        <div id="captain-avatar" class="w-12 h-12 bg-gradient-to-br from-cyanic to-blue-600 rounded-xl flex items-center justify-center text-obsidian font-black text-base shadow-md">--</div>
+                        <div class="flex-grow">
+                            <div class="flex items-center justify-between">
+                                <span id="captain-name" class="font-extrabold text-sm text-white">Pilot Matrix Allocating</span>
+                                <span class="text-[10px] bg-cyanic/10 text-cyanic font-bold px-1.5 py-0.5 rounded flex items-center gap-0.5"><i data-lucide="star" class="w-3 h-3 fill-current"></i> 4.95</span>
+                            </div>
+                            <span id="vehicle-model" class="text-xs text-slate-300 block mt-0.5">Accessing operational model ID...</span>
+                            <span id="vehicle-plate" class="text-[11px] font-mono text-mutedgray block mt-0.5">----</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <button onclick="triggerSOS()" class="bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 font-black text-xs py-3.5 rounded-xl transition flex items-center justify-center gap-2 tracking-wide">
+                            <i data-lucide="alert-octagon" class="w-4 h-4"></i> ESCALATE SOS
+                        </button>
+                        <button onclick="cancelBookingProcess()" class="bg-white/5 hover:bg-white/10 border border-white/5 text-slate-300 font-bold text-xs py-3.5 rounded-xl transition">
+                            Abort Session
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- PAGE 2: HISTORICAL TRANSACTION LOGS -->
+            <div id="tab-history" class="tab-content flex flex-col gap-4 hidden">
+                <div class="glass-surface p-6 rounded-3xl flex flex-col gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-white font-space tracking-tight">Ecosystem Ledger</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Cryptographic transaction verifications of finished trips.</p>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div class="p-4 bg-white/5 rounded-2xl border border-white/5 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-orchid/10 rounded-xl flex items-center justify-center border border-orchid/20 text-orchid"><i data-lucide="zap" class="w-5 h-5"></i></div>
+                                <div>
+                                    <span class="text-xs font-bold text-slate-200 block">Gandhipuram Hub ➔ Peelamedu</span>
+                                    <span class="text-[10px] text-mutedgray block mt-0.5">May 20, 2026 • 09:12 AM</span>
+                                </div>
+                            </div>
+                            <span class="text-sm font-black text-slate-200 font-space">₹182.00</span>
+                        </div>
+                        <div class="p-4 bg-white/5 rounded-2xl border border-white/5 flex items-center justify-between">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-cyanic/10 rounded-xl flex items-center justify-center border border-cyanic/20 text-cyanic"><i data-lucide="bike" class="w-5 h-5"></i></div>
+                                <div>
+                                    <span class="text-xs font-bold text-slate-200 block">RS Puram Park ➔ Railway Station</span>
+                                    <span class="text-[10px] text-mutedgray block mt-0.5">May 19, 2026 • 18:45 PM</span>
+                                </div>
+                            </div>
+                            <span class="text-sm font-black text-slate-200 font-space">₹64.50</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 3: PASS HUB & SUBSCRIPTION ENGINES -->
+            <div id="tab-rewards" class="tab-content flex flex-col gap-4 hidden">
+                <div class="glass-surface p-6 rounded-3xl flex flex-col gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-white font-space tracking-tight">Quantum Passes</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Bypass system multipliers entirely inside metropolitan parameters.</p>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-slate-900 via-blue-950 to-obsidian p-5 rounded-2xl border border-cyanic/30 relative overflow-hidden">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="bg-cyanic/20 text-cyanic text-[9px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded">Unlimited Skip</span>
+                                <h4 class="text-base font-extrabold text-white mt-1.5">Velocity Neon Pass</h4>
+                                <p class="text-[11px] text-slate-400 mt-1">Locks down a baseline fixed pricing architecture irrespective of rainfall, structural congestion, or regional load peaks.</p>
+                            </div>
+                            <span class="text-xl font-black text-white font-space">₹299<span class="text-[10px] font-normal text-slate-500">/mo</span></span>
+                        </div>
+                        <button class="w-full bg-cyanic text-obsidian font-black text-xs py-3 rounded-xl mt-4 hover:brightness-110 transition tracking-wide">DEPLOY REVENUE BUNDLE</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 4: ENTERPRISE CORPORATE GATEWAY -->
+            <div id="tab-enterprise" class="tab-content flex flex-col gap-4 hidden">
+                <div class="glass-surface p-6 rounded-3xl flex flex-col gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-white font-space tracking-tight">Enterprise Console</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Link business ledgers to automate continuous automated invoice reporting logs.</p>
+                    </div>
+
+                    <div class="bg-white/5 border border-white/5 p-4 rounded-xl space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-xs font-bold text-slate-300">Corporate Account Status</span>
+                            <span class="text-[10px] bg-amber-500/20 text-amber-400 px-2 py-0.5 rounded font-bold uppercase tracking-wide">Deactivated</span>
+                        </div>
+                        <p class="text-[11px] text-mutedgray leading-relaxed">Consolidate Employee travel vectors under unified administrative dashboard authorization clearance channels.</p>
+                        <button onclick="alert('Corporate integration sequence started.')" class="w-full bg-white text-obsidian font-black text-xs py-2.5 rounded-xl transition hover:bg-slate-200">REQUEST MATRIX LINK</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PAGE 5: CENTRAL SECURITY & SUPPORT ANCHORS -->
+            <div id="tab-support" class="tab-content flex flex-col gap-4 hidden">
+                <div class="glass-surface p-6 rounded-3xl flex flex-col gap-4">
+                    <div>
+                        <h2 class="text-2xl font-black text-white font-space tracking-tight">Support Node</h2>
+                        <p class="text-xs text-slate-400 mt-0.5">Direct automated telemetry channels linked directly to supervisor desks.</p>
+                    </div>
+
+                    <div class="p-4 bg-red-500/10 border border-red-500/20 rounded-2xl flex gap-3">
+                        <i data-lucide="shield-alert" class="w-5 h-5 text-red-400 shrink-0 mt-0.5"></i>
+                        <div>
+                            <h4 class="text-xs font-bold text-white">Emergency Escalate Anchor</h4>
+                            <p class="text-[11px] text-slate-400 mt-0.5">Dispatches active tracking vectors and phone telemetry configurations to close geographical safety units.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- HIGH-MAX FEATURE: FULL INTERACTIVE WEB MAP INFRASTRUCTURE LAYER -->
+        <section class="col-span-1 lg:col-span-7 bg-slate-950 rounded-3xl min-h-[450px] lg:min-h-[650px] border border-white/5 relative overflow-hidden shadow-2xl flex flex-col">
+            <!-- Leaflet Target Container Grid -->
+            <div id="leaflet-map-mount" class="w-full h-full flex-grow z-0"></div>
+
+            <!-- PERSISTENT TOP FLOATING OVERLAY INSIDE MAP VIEWPORT -->
+            <div class="absolute top-3 right-3 z-[500] bg-obsidian/80 backdrop-blur-md px-3 py-2 rounded-xl border border-white/10 text-[10px] font-mono text-cyanic flex items-center gap-2 pointer-events-none shadow-xl">
+                <span class="w-2 h-2 bg-cyanic rounded-full animate-ping"></span>
+                <span class="tracking-widest font-bold">GRID SYNC: LIVE HARDWARE TRACKING MAP</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- SECURE PROFILE AUTH MODAL DOCK -->
+    <div id="auth-modal" class="fixed inset-0 bg-obsidian/90 backdrop-blur-md z-[5000] flex items-center justify-center p-4 opacity-0 hidden transition-opacity duration-300">
+        <div class="glass-surface w-full max-w-sm p-6 rounded-3xl border border-white/10 shadow-2xl flex flex-col gap-5 relative">
+            <button onclick="closeModal('auth-modal')" class="absolute top-4 right-4 text-mutedgray hover:text-white transition">
+                <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            
+            <div class="text-center">
+                <div class="w-12 h-12 bg-cyanic/10 border border-cyanic/20 rounded-2xl flex items-center justify-center mx-auto mb-3 text-cyanic">
+                    <i data-lucide="fingerprint" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-black text-white tracking-tight font-space">Ecosystem Profile Sync</h3>
+                <p class="text-xs text-slate-400 mt-1">Authenticate credentials token sequence via mobile identifier.</p>
+            </div>
+
+            <div class="space-y-3">
+                <div class="relative">
+                    <span class="absolute left-4 top-3.5 text-xs font-mono font-bold text-mutedgray">+91</span>
+                    <input id="auth-phone" type="tel" maxlength="10" placeholder="00000 00000" class="w-full bg-black/60 border border-white/10 focus:border-cyanic/50 text-xs font-mono rounded-xl pl-12 pr-4 py-3.5 text-white outline-none transition">
+                </div>
+                <button onclick="simulateLogin()" class="w-full bg-cyanic text-obsidian font-black text-xs py-3.5 rounded-xl hover:brightness-110 transition tracking-wide shadow-lg shadow-cyanic/10">
+                    SIGN HANDSHAKE SEQUENCE
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PERSISTENT MOBILE SMART ROUTING NAVIGATION TAB FOOTERBAR -->
+    <footer class="lg:hidden glass-surface border-t border-white/5 px-4 py-2 flex items-center justify-around z-[1000] sticky bottom-0 rounded-t-2xl">
+        <button onclick="switchTab('home')" class="nav-link flex flex-col items-center gap-1 text-cyanic">
+            <i data-lucide="compass" class="w-5 h-5"></i><span class="text-[9px] font-bold">Engine</span>
+        </button>
+        <button onclick="switchTab('history')" class="nav-link flex flex-col items-center gap-1 text-mutedgray">
+            <i data-lucide="layers" class="w-5 h-5"></i><span class="text-[9px] font-bold">Ledger</span>
+        </button>
+        <button onclick="switchTab('rewards')" class="nav-link flex flex-col items-center gap-1 text-mutedgray">
+            <i data-lucide="subtitles" class="w-5 h-5"></i><span class="text-[9px] font-bold">Passes</span>
+        </button>
+        <button onclick="switchTab('support')" class="nav-link flex flex-col items-center gap-1 text-mutedgray">
+            <i data-lucide="activity" class="w-5 h-5"></i><span class="text-[9px] font-bold">SOS</span>
+        </button>
+    </footer>
+
+    <!-- INTERACTIVE BEHAVIOR JAVASCRIPT ARCHITECTURE CONTROLLER -->
+    <script>
+        // --- CONTEXT APP GLOBAL STATE ---
+        let state = {
+            activeTab: 'home',
+            bookingStep: 'search', 
+            selectedVehicle: 'bike',
+            isDiscountApplied: false,
+            surgeFactor: 1.0,
+            basePrices: { bike: 0, auto: 0, cab: 0 }
+        };
+
+        // Live Coordinate Database Anchors
+        let mapEngine = null;
+        let routePolyline = null;
+        let pickupMarker = null;
+        let dropMarker = null;
+        let vehicleSimulationPack = [];
+
+        // Geocoding Coordinates Matrix Reference Repository
+        const cityTransitRegistry = [
+            { name: "Tech Core Alpha (Gandhipuram)", lat: 11.0168, lng: 76.9558 },
+            { name: "Aero Terminus T2 (Airport)", lat: 11.0300, lng: 77.0300 },
+            { name: "RS Puram Hub Zone", lat: 11.0100, lng: 76.9400 },
+            { name: "Singanallur Transit Juncture", lat: 11.0000, lng: 77.0200 },
+            { name: "Saravanampatti Tech Sector 5", lat: 11.0600, lng: 76.9900 }
+        ];
+
+        // --- LIFECYCLE DOM ENGINE INITIALIZATION BOUNDARY ---
+        window.addEventListener('DOMContentLoaded', () => {
+            // Instantiate Vector Icons
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            
+            // Construct Real Map Engine Viewport Framework
+            initializeMapEngine();
+
+            // Set up target suggestions closer interactions
+            document.addEventListener('click', (e) => {
+                if (!e.target.closest('#input-pickup') && !e.target.closest('#input-drop') && !e.target.closest('#search-suggestions')) {
+                    document.getElementById('search-suggestions').classList.add('hidden');
+                }
+            });
+        });
+
+        // --- LIVE INTERACTIVE MAP CORE GRAPHICS ---
+        function initializeMapEngine() {
+            // Center viewport matrix locally on Coimbatore regional coordinates coordinates baseline
+            mapEngine = L.map('leaflet-map-mount', {
+                zoomControl: true,
+                attributionControl: false
+            }).setView([11.0168, 76.9558], 13);
+
+            // Mount Skinned Dark Matter Cartography Matrix Tiles Tileset
+            L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19
+            }).addTo(mapEngine);
+
+            // Add dynamic context binding listener directly to map canvas taps
+            mapEngine.on('click', function(e) {
+                handleMapCanvasTap(e.latlng.lat, e.latlng.lng);
+            });
+
+            // Dispatch dynamic tracking vehicles on the live map canvas layers
+            scatterLiveMockCaptains();
+        }
+
+        // --- ROUTER INTERACTIVE PAGE PANEL MANAGEMENT ---
+        function switchTab(tabId) {
+            state.activeTab = tabId;
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('text-cyanic'));
+
+            const targetTab = document.getElementById(`tab-${tabId}`);
+            if (targetTab) targetTab.classList.remove('hidden');
+
+            const targetNavBtn = Array.from(document.querySelectorAll('.nav-link')).find(btn => 
+                btn.getAttribute('onclick').includes(`'${tabId}'`)
+            );
+            if (targetNavBtn) targetNavBtn.classList.add('text-cyanic');
+        }
+
+        // --- DYNAMIC SEARCH LOGIC ---
+        function handleSearchSuggest(target) {
+            const inputVal = document.getElementById(`input-${target}`).value.toLowerCase();
+            const suggestionContainer = document.getElementById('search-suggestions');
+            
+            if (!inputVal) {
+                suggestionContainer.classList.add('hidden');
+                return;
+            }
+
+            const matchedNodes = cityTransitRegistry.filter(node => node.name.toLowerCase().includes(inputVal));
+            if (matchedNodes.length === 0) {
+                suggestionContainer.classList.add('hidden');
+                return;
+            }
+
+            suggestionContainer.innerHTML = '';
+            matchedNodes.forEach(node => {
+                const item = document.createElement('button');
+                item.className = "w-full text-left text-xs p-3 hover:bg-white/5 rounded-xl flex items-center gap-2.5 text-slate-200 transition font-medium border border-transparent hover:border-white/5";
+                item.innerHTML = `<i data-lucide="map-pin" class="w-3.5 h-3.5 text-mutedgray"></i> <span>${node.name}</span>`;
+                item.onclick = () => selectNodePosition(target, node);
+                suggestionContainer.appendChild(item);
+            });
+            
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+            suggestionContainer.classList.remove('hidden');
+        }
+
+        function selectNodePosition(target, nodeObj) {
+            document.getElementById(`input-${target}`).value = nodeObj.name;
+            document.getElementById('search-suggestions').classList.add('hidden');
+
+            if (target === 'pickup') {
+                setPickupMarkerPosition(nodeObj.lat, nodeObj.lng, nodeObj.name);
+            } else {
+                setDropMarkerPosition(nodeObj.lat, nodeObj.lng, nodeObj.name);
+            }
+        }
+
+        function handleMapCanvasTap(lat, lng) {
+            // Alternate contextual vector assignment based on fields emptiness state
+            const pickupVal = document.getElementById('input-pickup').value;
+            const dropVal = document.getElementById('input-drop').value;
+
+            if (!pickupVal) {
+                const name = `Map Vector Point [${lat.toFixed(4)}, ${lng.toFixed(4)}]`;
+                document.getElementById('input-pickup').value = name;
+                setPickupMarkerPosition(lat, lng, name);
+            } else if (!dropVal) {
+                const name = `Map Vector Point [${lat.toFixed(4)}, ${lng.toFixed(4)}]`;
+                document.getElementById('input-drop').value = name;
+                setDropMarkerPosition(lat, lng, name);
+            }
+        }
+
+        function useCurrentLocation() {
+            // Emulate device location hook loop sequence
+            const mockGPS = cityTransitRegistry[2]; // RS Puram Base
+            document.getElementById('input-pickup').value = `${mockGPS.name} (GPS Verified)`;
+            setPickupMarkerPosition(mockGPS.lat, mockGPS.lng, mockGPS.name);
+        }
+
+        function selectQuickLocation(lat, lng, nodeName) {
+            document.getElementById('input-drop').value = nodeName;
+            setDropMarkerPosition(lat, lng, nodeName);
+            
+            // Auto fill current position if absent to accelerate experience conversions
+            if (!document.getElementById('input-pickup').value) {
+                useCurrentLocation();
+            }
+        }
+
+        // --- MAP GRAPHICS TRANSFORMATION PIPELINES ---
+        function setPickupMarkerPosition(lat, lng, name) {
+            if (pickupMarker) mapEngine.removeLayer(pickupMarker);
+            
+            pickupMarker = L.marker([lat, lng], { draggable: true }).addTo(mapEngine)
+                .bindPopup(`<b class="text-cyanic">Pickup Location Matrix</b><br>${name}`).openPopup();
+            
+            pickupMarker.on('dragend', function(e) {
+                const pos = pickupMarker.getLatLng();
+                document.getElementById('input-pickup').value = `Matrix Trace: [${pos.lat.toFixed(4)}, ${pos.lng.toFixed(4)}]`;
+                if(dropMarker) computeRouteLineGeometry();
+            });
+
+            mapEngine.setView([lat, lng], 14);
+        }
+
+        function setDropMarkerPosition(lat, lng, name) {
+            if (dropMarker) mapEngine.removeLayer(dropMarker);
+
+            dropMarker = L.marker([lat, lng]).addTo(mapEngine)
+                .bindPopup(`<b class="text-orchid">Drop Target Vector</b><br>${name}`).openPopup();
+
+            mapEngine.setView([lat, lng], 14);
+        }
+
+        // --- ROUTE CALCULATIONS & ROUTING MATH ---
+        function calculateRoute() {
+            if (!pickupMarker || !dropMarker) {
+                alert("Please drop or define both pickup and destination coordinates on the operational layer matrix.");
+                return;
+            }
+            computeRouteLineGeometry();
+            switchWorkflowStep('options');
+        }
+
+        function computeRouteLineGeometry() {
+            const pCoord = pickupMarker.getLatLng();
+            const dCoord = dropMarker.getLatLng();
+
+            // Clear legacy layout polylines on recalculation trigger updates
+            if (routePolyline) mapEngine.removeLayer(routePolyline);
+
+            // Synthesize geographic curve routes variations matrices
+            const pathsCoordinatesArray = [
+                [pCoord.lat, pCoord.lng],
+                [(pCoord.lat + dCoord.lat) / 2 + 0.003, (pCoord.lng + dCoord.lng) / 2 - 0.004], // curve variance midpoint mapping
+                [dCoord.lat, dCoord.lng]
+            ];
+
+            routePolyline = L.polyline(pathsCoordinatesArray, {
+                color: '#00F0FF',
+                weight: 5,
+                opacity: 0.85,
+                dashArray: '10, 6',
+                lineJoin: 'round'
+            }).addTo(mapEngine);
+
+            // Scale map viewport bounding borders neatly around active route geometry
+            mapEngine.fitBounds(routePolyline.getBounds(), { padding: [50, 50] });
+
+            // Apply Great-Circle Vector Proximity Formula Math calculation estimate conversions
+            const distanceKms = (pCoord.distanceTo(dCoord) / 1000 * 1.25).toFixed(2);
+            const timeWindowsMins = Math.max(5, Math.round(distanceKms * 2.3));
+
+            document.getElementById('route-summary-text').innerText = `Matrix Span: ${distanceKms} km • Transit Latency: ~${timeWindowsMins} mins allocation window`;
+
+            // Frame Core Fleet Price Points Array Vectors
+            state.basePrices.bike = Math.round(distanceKms * 12 + 25);
+            state.basePrices.auto = Math.round(distanceKms * 18 + 45);
+            state.basePrices.cab = Math.round(distanceKms * 26 + 80);
+
+            renderPriceMatrix();
+        }
+
+        function renderPriceMatrix() {
+            const multi = state.surgeFactor;
+            const reduction = state.isDiscountApplied ? 30 : 0;
+
+            const bikeVal = Math.max(35, Math.round(state.basePrices.bike * multi) - reduction);
+            const autoVal = Math.max(55, Math.round(state.basePrices.auto * multi) - reduction);
+            const cabVal = Math.max(95, Math.round(state.basePrices.cab * multi) - reduction);
+
+            document.getElementById('price-bike').innerText = `₹${bikeVal}`;
+            document.getElementById('strike-bike').innerText = `₹${Math.round(bikeVal * 1.3)}`;
+
+            document.getElementById('price-auto').innerText = `₹${autoVal}`;
+            document.getElementById('strike-auto').innerText = `₹${Math.round(autoVal * 1.3)}`;
+
+            document.getElementById('price-cab').innerText = `₹${cabVal}`;
+            document.getElementById('strike-cab').innerText = `₹${Math.round(cabVal * 1.3)}`;
+        }
+
+        // --- FLEET MUTATOR HANDLING SELECTIONS ---
+        function selectVehicle(type) {
+            state.selectedVehicle = type;
+            document.querySelectorAll('.vehicle-card').forEach(card => {
+                card.classList.remove('border-cyanic', 'bg-cyanic/5', 'border-orchid', 'bg-orchid/5', 'border-blue-500', 'bg-blue-500/5');
+                card.classList.add('border-white/5', 'bg-obsidian');
+            });
+
+            const card = document.getElementById(`card-${type}`);
+            if (type === 'bike') card.className = "vehicle-card border-2 border-cyanic bg-cyanic/5 rounded-2xl p-4 flex items-center justify-between cursor-pointer transition";
+            if (type === 'auto') card.className = "vehicle-card border-2 border-orchid bg-orchid/5 rounded-2xl p-4 flex items-center justify-between cursor-pointer transition";
+            if (type === 'cab') card.className = "vehicle-card border-2 border-blue-500 bg-blue-500/5 rounded-2xl p-4 flex items-center justify-between cursor-pointer transition";
+        }
+
+        function applyDiscount() {
+            if (state.isDiscountApplied) return;
+            state.isDiscountApplied = true;
+            document.getElementById('coupon-btn-text').innerText = "Coupled V30";
+            renderPriceMatrix();
+        }
+
+        function toggleSurgeState() {
+            state.surgeFactor = state.surgeFactor === 1.0 ? 1.45 : 1.0;
+            const badge = document.getElementById('surge-badge');
+            if(state.surgeFactor > 1.0) {
+                badge.innerText = "1.45x Load Factor Multiplier";
+                badge.className = "bg-orchid/20 text-orchid font-black px-2 py-0.5 rounded text-[10px]";
+            } else {
+                badge.innerText = "Standard Multiplier";
+                badge.className = "bg-emerald-500/20 text-emerald-400 font-black px-2 py-0.5 rounded text-[10px]";
+            }
+            if(state.basePrices.bike > 0) renderPriceMatrix();
+        }
+
+        // --- SUB-WORKFLOW STEPS FINITE MACHINERY ---
+        function switchWorkflowStep(stepId) {
+            state.bookingStep = stepId;
+            document.getElementById('workflow-search').classList.add('hidden');
+            document.getElementById('workflow-options').classList.add('hidden');
+            document.getElementById('workflow-matching').classList.add('hidden');
+            document.getElementById('workflow-active').classList.add('hidden');
+
+            document.getElementById(`workflow-${stepId}`).classList.remove('hidden');
+        }
+
+        function resetToSearch() {
+            switchWorkflowStep('search');
+            if (routePolyline) mapEngine.removeLayer(routePolyline);
+            if (pickupMarker) mapEngine.removeLayer(pickupMarker);
+            if (dropMarker) mapEngine.removeLayer(dropMarker);
+            document.getElementById('input-pickup').value = '';
+            document.getElementById('input-drop').value = '';
+        }
+
+        // --- LIVE HARDWARE DISPATCH RUNTIME SYSTEM ---
+        let allocationPollerTimer = null;
+        function requestCaptain() {
+            switchWorkflowStep('matching');
+            
+            // Run 2.8 second asynchronous allocation simulation delay loop
+            allocationPollerTimer = setTimeout(() => {
+                engageActiveHardwareSession();
+            }, 2800);
+        }
+
+        function engageActiveHardwareSession() {
+            switchWorkflowStep('active');
+            
+            const variant = state.selectedVehicle;
+            const absoluteCost = document.getElementById(`price-${variant}`).innerText;
+            document.getElementById('active-fare-display').innerText = absoluteCost;
+            
+            const name = document.getElementById('captain-name');
+            const plate = document.getElementById('vehicle-plate');
+            const model = document.getElementById('vehicle-model');
+            const avatar = document.getElementById('captain-avatar');
+
+            if (variant === 'bike') {
+                name.innerText = "Devendra Naidu";
+                plate.innerText = "TN 37 BZ 4451";
+                model.innerText = "Yamaha R15 Cyber Black v4";
+                avatar.innerText = "DN";
+            } else if (variant === 'auto') {
+                name.innerText = "K. Kathirvel";
+                plate.innerText = "TN 38 AA 9021";
+                model.innerText = "Mahindra Trio Matrix Modular EV";
+                avatar.innerText = "KK";
+            } else {
+                name.innerText = "Senthil Kumar";
+                plate.innerText = "TN 66 H 3320";
+                model.innerText = "Tata Nexon EV Premium AC Max";
+                avatar.innerText = "SK";
+            }
+
+            document.getElementById('ride-otp').innerText = Math.floor(2000 + Math.random() * 7000);
+
+            // Snap pilot coordinate marker right near pickup coordinate vector space mapping point
+            if (pickupMarker) {
+                const pLoc = pickupMarker.getLatLng();
+                // Generate slightly offset pilot approach marker vector coordinate position values
+                L.marker([pLoc.lat + 0.002, pLoc.lng - 0.002], {
+                    icon: L.icon({
+                        iconUrl: 'https://cdn-icons-png.flaticon.com/512/2983/2983785.png',
+                        iconSize: [28, 28]
+                    })
+                }).addTo(mapEngine).bindPopup("<b>Your Allocated Pilot</b><br>En route to pickup node.").openPopup();
+            }
+        }
+
+        function cancelBookingProcess() {
+            if (allocationPollerTimer) clearTimeout(allocationPollerTimer);
+            resetToSearch();
+        }
+
+        // --- GEOGRAPHICAL VEHICLES RADAR VEILS SCATTER ---
+        function scatterLiveMockCaptains() {
+            const centerLat = 11.0168;
+            const centerLng = 76.9558;
+
+            for (let i = 0; i < 8; i++) {
+                const offLat = centerLat + (Math.random() - 0.5) * 0.04;
+                const offLng = centerLng + (Math.random() - 0.5) * 0.04;
+                
+                const dotMarker = L.circleMarker([offLat, offLng], {
+                    radius: 6,
+                    fillColor: '#00F0FF',
+                    color: '#070A13',
+                    weight: 2,
+                    fillOpacity: 0.8
+                }).addTo(mapEngine);
+                
+                vehicleSimulationPack.push(dotMarker);
+            }
+
+            // Fire continuous drifting path simulation vectors updates
+            setInterval(() => {
+                vehicleSimulationPack.forEach(m => {
+                    const currLatLng = m.getLatLng();
+                    m.setLatLng([
+                        currLatLng.lat + (Math.random() - 0.5) * 0.0008,
+                        currLatLng.lng + (Math.random() - 0.5) * 0.0008
+                    ]);
+                });
+            }, 3000);
+        }
+
+        // --- AUXILIARY MODAL OVERLAY CONTROLS ---
+        function openModal(id) {
+            const target = document.getElementById(id);
+            target.classList.remove('hidden');
+            setTimeout(() => target.classList.remove('opacity-0'), 15);
+        }
+        function closeModal(id) {
+            const target = document.getElementById(id);
+            target.classList.add('opacity-0');
+            setTimeout(() => target.classList.add('hidden'), 300);
+        }
+        function simulateLogin() {
+            const value = document.getElementById('auth-phone').value;
+            if(!value || value.length < 10) { alert('Invalid Structural trace parameters.'); return; }
+            alert('Session verification identity accepted and bound to core ledger.');
+            closeModal('auth-modal');
+        }
+        function triggerSOS() {
+            alert('CRITICAL EVENT LOG: Encrypted safety data capsule broadcasts directed directly to emergency control agencies.');
+        }
+    </script>
+</body>
+</html>

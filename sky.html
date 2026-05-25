@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkyLux Core – Cyber Aviation Network</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cyber-bg: #070a14;
+  --cyber-card: #0e1326;
+  --cyber-card-hdr: #141b35;
+  --cyber-cyan: #00f2fe;
+  --cyber-cyan-glow: rgba(0, 242, 254, 0.15);
+  --cyber-amber: #ff9d00;
+  --cyber-amber-glow: rgba(255, 157, 0, 0.15);
+  --cyber-purple: #9d4edd;
+  --text-primary: #f0f3f8;
+  --text-muted: #6b7c96;
+  --border-cyber: rgba(0, 242, 254, 0.12);
+  --border-glow: rgba(0, 242, 254, 0.3);
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-sans: 'Outfit', sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; font-family: var(--font-sans); background: var(--cyber-bg); color: var(--text-primary); }
+body { overflow-x: hidden; min-height: 100vh; padding-top: 72px; }
+
+/* ── MULTI-WEBSITE NETWORK SWITCHER ── */
+.web-network-bar {
+  background: #02040a;
+  border-bottom: 1px solid var(--border-cyber);
+  height: 32px;
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  padding: 0 24px;
+  overflow-x: auto;
+  gap: 16px;
+}
+.web-network-bar span {
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--cyber-amber);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  border-right: 1px solid rgba(255,157,0,0.3);
+  padding-right: 16px;
+  white-space: nowrap;
+}
+.web-link {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  text-decoration: none;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+.web-link:hover, .web-link.active {
+  color: var(--cyber-cyan);
+}
+.web-link::before {
+  content: ''; width: 5px; height: 5px; background: currentColor; border-radius: 50%;
+}
+
+/* ── PRIMARY CORE NAV ── */
+nav {
+  background: rgba(7, 10, 20, 0.85);
+  backdrop-filter: blur(20px);
+  position: fixed;
+  top: 32px; left: 0; right: 0;
+  z-index: 1000;
+  border-bottom: 1px solid var(--border-cyber);
+}
+.nav-wrap {
+  max-width: 1400px;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  height: 64px;
+}
+.logo {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: 0.5px;
+}
+.logo span { color: var(--cyber-cyan); }
+.logo em {
+  font-style: normal; font-size: 0.6rem; display: block;
+  letter-spacing: 3px; color: var(--text-muted); text-transform: uppercase;
+}
+
+/* ── VIEWPORT CONTROL ── */
+.network-viewport { display: none; padding: 40px 24px; max-width: 1400px; margin: auto; animation: screenBoot 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+.network-viewport.active-view { display: block; }
+@keyframes screenBoot {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── APP VIEW 1: RADAR TRACKING MAP ── */
+.radar-layout { display: grid; grid-template-columns: 1fr 360px; gap: 24px; min-height: 580px; }
+.radar-map-canvas {
+  background: radial-gradient(circle at center, #111832 0%, #070a14 100%);
+  border: 1px solid var(--border-cyber);
+  border-radius: 12px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: inset 0 0 40px rgba(0,0,0,0.8);
+}
+.radar-grid-lines {
+  position: absolute; inset: 0;
+  background-image: radial-gradient(var(--border-cyber) 1px, transparent 1px),
+                    linear-gradient(rgba(0, 242, 254, 0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0, 242, 254, 0.03) 1px, transparent 1px);
+  background-size: 40px 40px, 40px 40px, 40px 40px;
+}
+.radar-sweep {
+  position: absolute; width: 200%; height: 200%; top: -50%; left: -50%;
+  background: conic-gradient(from 0deg, var(--cyber-cyan-glow) 0%, transparent 15%, transparent 100%);
+  animation: sweepRotate 6s linear infinite;
+  pointer-events: none;
+}
+@keyframes sweepRotate { 100% { transform: rotate(360deg); } }
+
+/* Vector Flight Track elements */
+.flight-vector-line {
+  position: absolute; top: 45%; left: 15%; width: 70%; height: 2px;
+  border-top: 2.5px dashed rgba(0, 242, 254, 0.4);
+  transform: rotate(6deg);
+  z-index: 2;
+}
+.radar-aircraft {
+  position: absolute; top: 48%; left: 45%;
+  width: 24px; height: 24px; background: var(--cyber-cyan);
+  clip-path: polygon(50% 0%, 60% 40%, 100% 70%, 60% 70%, 50% 100%, 40% 70%, 0% 70%, 40% 40%);
+  transform: rotate(96deg);
+  cursor: pointer;
+  z-index: 5;
+  box-shadow: 0 0 15px var(--cyber-cyan);
+}
+.radar-aircraft::after {
+  content: ''; position: absolute; inset: -8px; border: 1px solid var(--cyber-cyan); border-radius: 50%;
+  animation: pulseRadar 2s infinite;
+}
+@keyframes pulseRadar { 0% { transform: scale(0.6); opacity: 1; } 100% { transform: scale(2.2); opacity: 0; } }
+
+.waypoint {
+  position: absolute; width: 6px; height: 6px; background: #fff; transform: rotate(45deg); z-index: 3;
+}
+.wp-origin { top: 43%; left: 14%; }
+.wp-dest { top: 56%; left: 85%; }
+.wp-label {
+  position: absolute; font-family: var(--font-display); font-size: 0.65rem; color: var(--text-muted);
+  margin-top: 12px; margin-left: -10px; font-weight: bold;
+}
+
+/* Radar Telemetry Metrics panel */
+.telemetry-panel {
+  background: var(--cyber-card);
+  border: 1px solid var(--border-cyber);
+  border-radius: 12px;
+  padding: 24px;
+}
+.sidebar-hdr {
+  font-family: var(--font-display); font-size: 0.95rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 20px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.sidebar-hdr span { color: var(--cyber-cyan); }
+.radar-card-stat {
+  background: rgba(255,255,255,0.02); border: 1px solid var(--border-cyber);
+  border-radius: 8px; padding: 14px; margin-bottom: 12px;
+}
+.radar-card-stat .lbl { font-size: 0.68rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; }
+.radar-card-stat .val { font-family: var(--font-display); font-size: 1.15rem; font-weight: 600; margin-top: 4px; color: #fff; }
+
+/* ── APP VIEW 2: AEROPLANE SEAT BOOKING ── */
+.booking-engine-layout { display: grid; grid-template-columns: 1fr 400px; gap: 32px; }
+.aircraft-cabin-hull {
+  background: var(--cyber-card);
+  border: 2px solid var(--border-cyber);
+  border-radius: 80px 80px 24px 24px;
+  padding: 64px 40px 40px;
+  max-width: 520px; margin: auto;
+  box-shadow: 0 16px 40px rgba(0,0,0,0.6);
+}
+.cabin-nose-cone {
+  text-align: center; margin-bottom: 32px; font-family: var(--font-display);
+  font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted); letter-spacing: 2px;
+}
+.seat-matrix-grid { display: flex; flex-direction: column; gap: 14px; }
+.cabin-row { display: flex; align-items: center; justify-content: space-between; }
+.row-num { font-family: var(--font-display); font-size: 0.75rem; color: var(--text-muted); width: 24px; }
+.seat-letter-block { display: flex; gap: 10px; }
+.seat-node {
+  width: 44px; height: 44px; border-radius: 8px;
+  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-size: 0.75rem; font-weight: 600;
+  color: var(--text-primary); cursor: pointer; transition: all 0.2s;
+}
+.seat-node:hover:not(.taken) {
+  border-color: var(--cyber-cyan); background: var(--cyber-cyan-glow); color: var(--cyber-cyan);
+}
+.seat-node.taken {
+  background: #171b26; border-color: rgba(255,255,255,0.04); color: rgba(255,255,255,0.15); cursor: not-allowed;
+}
+.seat-node.selected {
+  background: var(--cyber-cyan); border-color: var(--cyber-cyan); color: #000; font-weight: 700;
+  box-shadow: 0 0 12px var(--cyber-cyan);
+}
+.cabin-aisle { width: 40px; text-align: center; font-size: 0.6rem; color: rgba(0,242,254,0.3); text-transform: uppercase; letter-spacing: 1px; }
+
+/* Seat pricing side checkout panel */
+.checkout-panel { background: #0e1326; border: 1px solid var(--border-cyber); border-radius: 12px; padding: 24px; height: fit-content; }
+.checkout-line { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 0.85rem; }
+.checkout-line.total { border-top: 1px dashed var(--border-cyber); padding-top: 14px; font-weight: 700; color: var(--cyber-cyan); font-size: 1.1rem; }
+.cyber-action-btn {
+  width: 100%; background: var(--cyber-cyan); color: #000; border: none; padding: 14px;
+  border-radius: 8px; font-family: var(--font-display); font-weight: 700; font-size: 0.9rem;
+  text-transform: uppercase; letter-spacing: 0.5px; cursor: pointer; transition: all 0.2s;
+  box-shadow: 0 4px 20px var(--cyber-cyan-glow);
+}
+.cyber-action-btn:hover { background: #fff; box-shadow: 0 4px 25px rgba(255,255,255,0.3); }
+
+/* ── APP VIEW 3, 4, 5: AESTHETIC NETWORK PLATFORMS ── */
+.platform-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; margin-top: 24px; }
+.platform-card {
+  background: var(--cyber-card); border: 1px solid var(--border-cyber); border-radius: 12px;
+  overflow: hidden; transition: all 0.3s;
+}
+.platform-card:hover { transform: translateY(-4px); border-color: var(--border-glow); }
+.card-banner { height: 160px; background: #181f3d; position: relative; }
+.card-badge {
+  position: absolute; top: 16px; left: 16px; background: rgba(0,0,0,0.6);
+  border: 1px solid var(--cyber-cyan); color: var(--cyber-cyan);
+  font-size: 0.65rem; font-weight: 700; padding: 4px 10px; border-radius: 4px; text-transform: uppercase;
+}
+.card-desc-box { padding: 20px; }
+.card-desc-box h4 { font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 8px; color: #fff; }
+.card-desc-box p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; margin-bottom: 16px; }
+
+/* ── UTILITY STYLES ── */
+.headline-block { margin-bottom: 32px; }
+.headline-block h2 { font-family: var(--font-display); font-size: 1.8rem; font-weight: 700; letter-spacing: -0.5px; }
+.headline-block p { font-size: 0.88rem; color: var(--text-muted); margin-top: 4px; }
+</style>
+</head>
+<body>
+
+<!-- MULTI-WEBSITE GATEWAY INTERFACE -->
+<div class="web-network-bar">
+  <span>Network Eco-System</span>
+  <a class="web-link active" onclick="switchView('view-radar', this)">AeroTrack Radar Map</a>
+  <a class="web-link" onclick="switchView('view-booking', this)">SkySeat Grid Matrix</a>
+  <a class="web-link" onclick="switchView('view-hotels', this)">AeroStay Luxury Hotels</a>
+  <a class="web-link" onclick="switchView('view-cars', this)">Horizon Super-Cruisers</a>
+  <a class="web-link" onclick="switchView('view-lounges', this)">Apex Sky-Lounges</a>
+</div>
+
+<!-- MAIN CORE APPARATUS NAVIGATION -->
+<nav>
+  <div class="nav-wrap">
+    <div class="logo">
+      SKYLUX<span>.CORE</span>
+      <em>Aviation Network Multiplex</em>
+    </div>
+  </div>
+</nav>
+
+<!-- APP VIEW 1: LIVE RADAR TRACKING SYSTEMS -->
+<div id="view-radar" class="network-viewport active-view">
+  <div class="headline-block">
+    <h2>AeroTrack Matrix Tracking Map</h2>
+    <p>Live vector radar streaming telemetry logs from airborne vessels.</p>
+  </div>
+  
+  <div class="radar-layout">
+    <div class="radar-map-canvas">
+      <div class="radar-grid-lines"></div>
+      <div class="radar-sweep"></div>
+      
+      <!-- Track components -->
+      <div class="flight-vector-line"></div>
+      <div class="waypoint wp-origin"><div class="wp-label">JFK</div></div>
+      <div class="waypoint wp-dest"><div class="wp-label">LHR</div></div>
+      <div class="radar-aircraft" id="radarVessel"></div>
+    </div>
+    
+    <div class="telemetry-panel">
+      <div class="sidebar-hdr">Vessel Telemetry <span>Active</span></div>
+      <div class="radar-card-stat">
+        <div class="lbl">Active Flight</div>
+        <div class="val" style="color: var(--cyber-cyan);">SL-789 / B787X</div>
+      </div>
+      <div class="radar-card-stat">
+        <div class="lbl">Current Altitude</div>
+        <div class="val" id="telemetryAlt">34,200 FT</div>
+      </div>
+      <div class="radar-card-stat">
+        <div class="lbl">Ground Speed</div>
+        <div class="val">542 KTS</div>
+      </div>
+      <div class="radar-card-stat">
+        <div class="lbl">Coordinates</div>
+        <div class="val" id="telemetryCoord" style="font-size:0.9rem; color:var(--cyber-amber);">40.7128° N, 74.0060° W</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP VIEW 2: FLIGHT SEAT ENGINE ARCHITECTURE -->
+<div id="view-booking" class="network-viewport">
+  <div class="headline-block">
+    <h2>SkySeat Cabin Allocation Frame</h2>
+    <p>Select spatial coordinates in the high-performance structural cabin layer.</p>
+  </div>
+  
+  <div class="booking-engine-layout">
+    <div class="aircraft-cabin-hull">
+      <div class="cabin-nose-cone">Flight Deck / Nose Cone Sector</div>
+      <div class="seat-matrix-grid">
+        <!-- Rows Generated Dynamically via JS -->
+        <div id="cabinLayoutContainer" style="display:flex; flex-direction:column; gap:12px;"></div>
+      </div>
+    </div>
+    
+    <div class="checkout-panel">
+      <div class="sidebar-hdr">Manifest Allocation</div>
+      <div class="checkout-line">
+        <div style="color: var(--text-muted);">Allocated Coordinates</div>
+        <div id="selectedSeatLabel" style="font-weight:600; color:var(--cyber-cyan);">None</div>
+      </div>
+      <div class="checkout-line">
+        <div style="color: var(--text-muted);">Cabin Tier</div>
+        <div id="selectedSeatClass" style="font-weight:600;">--</div>
+      </div>
+      <div class="checkout-line total">
+        <div>Total Fare Tariff</div>
+        <div id="checkoutTotalPrice">$0.00</div>
+      </div>
+      <button class="cyber-action-btn" onclick="confirmBooking()">Lock In Manifest Reservation</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP VIEW 3: INTEGRATED HOTEL SYSTEM -->
+<div id="view-hotels" class="network-viewport">
+  <div class="headline-block">
+    <h2>AeroStay Luxury Hotel Terminal</h2>
+    <p>Satellite properties synced with landing routing schedules.</p>
+  </div>
+  <div class="platform-grid">
+    <div class="platform-card">
+      <div class="card-banner" style="background: linear-gradient(135deg, #121936, #22357a);"></div>
+      <div class="card-desc-box">
+        <span class="card-badge">Tokyo Sector</span>
+        <h4>The Cyber-Spires Resort</h4>
+        <p>High-altitude modular penthouse rooms overlooking downtown metropolis neon lines.</p>
+        <button class="cyber-action-btn" style="padding:8px; font-size:0.75rem;">Check Availability</button>
+      </div>
+    </div>
+    <div class="platform-card">
+      <div class="card-banner" style="background: linear-gradient(135deg, #2c163f, #561a8c);"></div>
+      <div class="card-desc-box">
+        <span class="card-badge">London Elite</span>
+        <h4>The Obsidian Vault Hotel</h4>
+        <p>Premium dark structural monolith architecture fitted with luxury biometric suites.</p>
+        <button class="cyber-action-btn" style="padding:8px; font-size:0.75rem;">Check Availability</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP VIEW 4: AUTOMOTIVE RENTAL SYSTEM -->
+<div id="view-cars" class="network-viewport">
+  <div class="headline-block">
+    <h2>Horizon Super-Cruisers Rental App</h2>
+    <p>Ground-skimming hyperformance transport solutions on demand.</p>
+  </div>
+  <div class="platform-grid">
+    <div class="platform-card">
+      <div class="card-banner" style="background: linear-gradient(135deg, #441616, #8e1c1c);"></div>
+      <div class="card-desc-box">
+        <span class="card-badge">Hyper Car Class</span>
+        <h4>Apex Spectre Overdrive</h4>
+        <p>Carbon-molded zero-emission high-velocity ground chassis for fast transit networks.</p>
+        <button class="cyber-action-btn" style="padding:8px; font-size:0.75rem;">Request Fleet Key</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- APP VIEW 5: AIRPORT LOUNGES HUB -->
+<div id="view-lounges" class="network-viewport">
+  <div class="headline-block">
+    <h2>Apex Sky-Lounges Premium Network</h2>
+    <p>Sub-atmospheric sanctuary environments beyond immigration terminals.</p>
+  </div>
+  <div class="platform-grid">
+    <div class="platform-card">
+      <div class="card-banner" style="background: linear-gradient(135deg, #16382c, #19704e);"></div>
+      <div class="card-desc-box">
+        <span class="card-badge">Concourse Alpha</span>
+        <h4>The Stratosphere Club</h4>
+        <p>Sonic isolated environments with oxygen bars, pure fuel arrays, and panoramic radar windows.</p>
+        <button class="cyber-action-btn" style="padding:8px; font-size:0.75rem;">Access Pass Entry</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// --- MULTI-WEBSITE NETWORK ROUTER ENGINE ---
+function switchView(targetId, initiator) {
+  document.querySelectorAll('.network-viewport').forEach(el => {
+    el.classList.remove('active-view');
+  });
+  document.querySelectorAll('.web-link').forEach(el => {
+    el.classList.remove('active');
+  });
+  
+  document.getElementById(targetId).classList.add('active-view');
+  initiator.classList.add('active');
+}
+
+// --- DYNAMIC SEAT MAP ENGINE BUILDER ---
+const totalRows = 8;
+const seatsPerRow = ['A', 'B', 'C', 'D'];
+const takenSeatsPool = ['1A', '3C', '4B', '6D', '7A'];
+
+const cabinContainer = document.getElementById('cabinLayoutContainer');
+
+for (let r = 1; r <= totalRows; r++) {
+  const rowDiv = document.createElement('div');
+  rowDiv.className = 'cabin-row';
+  
+  const rowLabel = document.createElement('div');
+  rowLabel.className = 'row-num';
+  rowLabel.innerText = String(r).padStart(2, '0');
+  rowDiv.appendChild(rowLabel);
+  
+  // Left pair (A, B)
+  const leftGroup = document.createElement('div');
+  leftGroup.className = 'seat-letter-block';
+  for (let s = 0; s < 2; s++) {
+    createSeatNode(r, seatsPerRow[s], leftGroup);
+  }
+  rowDiv.appendChild(leftGroup);
+  
+  // Center Aisle Buffer
+  const aisle = document.createElement('div');
+  aisle.className = 'cabin-aisle';
+  aisle.innerText = '||';
+  rowDiv.appendChild(aisle);
+  
+  // Right pair (C, D)
+  const rightGroup = document.createElement('div');
+  rightGroup.className = 'seat-letter-block';
+  for (let s = 2; s < 4; s++) {
+    createSeatNode(r, seatsPerRow[s], rightGroup);
+  }
+  rowDiv.appendChild(rightGroup);
+  
+  cabinContainer.appendChild(rowDiv);
+}
+
+function createSeatNode(row, letter, parentElement) {
+  const seatId = `${row}${letter}`;
+  const seatBtn = document.createElement('div');
+  seatBtn.className = 'seat-node';
+  seatBtn.innerText = seatId;
+  
+  if (takenSeatsPool.includes(seatId)) {
+    seatBtn.classList.add('taken');
+  } else {
+    seatBtn.onclick = () => selectSeat(seatId, seatBtn, row);
+  }
+  
+  parentElement.appendChild(seatBtn);
+}
+
+let activeSelectedSeatId = null;
+
+function selectSeat(id, targetElement, rowNum) {
+  document.querySelectorAll('.seat-node').forEach(el => el.classList.remove('selected'));
+  
+  if (activeSelectedSeatId === id) {
+    activeSelectedSeatId = null;
+    document.getElementById('selectedSeatLabel').innerText = 'None';
+    document.getElementById('selectedSeatClass').innerText = '--';
+    document.getElementById('checkoutTotalPrice').innerText = '$0.00';
+    return;
+  }
+  
+  activeSelectedSeatId = id;
+  targetElement.classList.add('selected');
+  
+  // Custom Dynamic Tariff Matrices based on structural depth position
+  const tierName = rowNum <= 3 ? 'Premium First Class' : 'Standard Core Deck';
+  const priceAmount = rowNum <= 3 ? 1250 : 480;
+  
+  document.getElementById('selectedSeatLabel').innerText = id;
+  document.getElementById('selectedSeatClass').innerText = tierName;
+  document.getElementById('checkoutTotalPrice').innerText = `$${priceAmount.toLocaleString()}.00`;
+}
+
+function confirmBooking() {
+  if (!activeSelectedSeatId) {
+    alert('System Warning: Spatial coordinates unallocated. Choose an open node.');
+    return;
+  }
+  alert(`Reservation locked into mainframe core layer: Coordinates assigned to Node [${activeSelectedSeatId}]`);
+}
+
+// --- TELEMETRY CONTINUOUS SIMULATION ENGINE ---
+let mockAltitudeBase = 34200;
+setInterval(() => {
+  mockAltitudeBase += Math.floor(Math.random() * 21) - 10;
+  const altEl = document.getElementById('telemetryAlt');
+  if (altEl) altEl.innerText = `${mockAltitudeBase.toLocaleString()} FT`;
+
+  const latRandom = (40.7128 + (Math.random() * 0.05 - 0.025)).toFixed(4);
+  const lonRandom = (74.0060 - (Math.random() * 0.05 - 0.025)).toFixed(4);
+  const coordEl = document.getElementById('telemetryCoord');
+  if (coordEl) coordEl.innerText = `${latRandom}° N, ${lonRandom}° W`;
+}, 2000);
+</script>
+
+</body>
+</html>

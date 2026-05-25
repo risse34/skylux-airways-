@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BikeZone – Find Your Ride (50+ Models)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght=300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #1a8a7a;
+    --teal-light: #21a99b;
+    --teal-dark: #136b5e;
+    --bg: #f5f6f8;
+    --white: #ffffff;
+    --text: #1a1e2e;
+    --muted: #6b7280;
+    --border: #e5e7eb;
+    --card-bg: #eef0f4;
+    --accent: #e63946;
+    --shadow-hover: 0 10px 40px rgba(0,0,0,0.13);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+  /* NAVBAR */
+  nav { background: var(--white); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+  .nav-inner { max-width: 1260px; margin: auto; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; height: 62px; }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 1.9rem; letter-spacing: 2px; color: var(--teal); text-decoration: none; }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 26px; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--text); font-weight: 500; font-size: 0.88rem; transition: color .2s; }
+  .nav-links a:hover { color: var(--teal); }
+  .nav-right { display: flex; gap: 10px; align-items: center; }
+  .btn-ghost { background: transparent; border: 1.5px solid var(--border); color: var(--text); padding: 7px 18px; border-radius: 8px; font-weight: 600; font-size: 0.84rem; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: border-color .2s, color .2s; }
+  .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+  .btn-primary { background: var(--teal); color: #fff; border: none; padding: 8px 20px; border-radius: 8px; font-weight: 600; font-size: 0.84rem; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background .2s; }
+  .btn-primary:hover { background: var(--teal-dark); }
+
+  /* HERO */
+  .hero { background: linear-gradient(140deg, #0d1f1c 0%, #0f3028 55%, #0a2a22 100%); color: #fff; padding: 72px 28px 64px; position: relative; overflow: hidden; }
+  .hero::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 65% 45%, rgba(26,138,122,0.22) 0%, transparent 65%); pointer-events: none; }
+  .hero-inner { max-width: 1260px; margin: auto; display: flex; align-items: center; gap: 60px; position: relative; z-index: 1; }
+  .hero-text { flex: 1; }
+  .hero-tag { display: inline-flex; align-items: center; gap: 6px; background: rgba(26,138,122,0.25); border: 1px solid rgba(26,138,122,0.4); color: var(--teal-light); font-size: 0.78rem; font-weight: 600; padding: 4px 12px; border-radius: 30px; margin-bottom: 18px; letter-spacing: .5px; text-transform: uppercase; }
+  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(2.8rem, 5vw, 4.6rem); letter-spacing: 2px; line-height: 1.03; margin-bottom: 18px; }
+  .hero h1 span { color: var(--teal-light); }
+  .hero p { font-size: 1rem; color: rgba(255,255,255,0.68); margin-bottom: 32px; line-height: 1.7; max-width: 480px; }
+  .hero-search { display: flex; max-width: 480px; background: rgba(255,255,255,0.09); border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; overflow: hidden; }
+  .hero-search input { flex: 1; background: transparent; border: none; padding: 13px 18px; color: #fff; font-size: 0.93rem; font-family: 'DM Sans', sans-serif; outline: none; }
+  .hero-search input::placeholder { color: rgba(255,255,255,0.4); }
+  .hero-search button { background: var(--teal); border: none; color: #fff; padding: 13px 24px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 0.88rem; transition: background .2s; white-space: nowrap; }
+  .hero-search button:hover { background: var(--teal-dark); }
+  .hero-stats { display: flex; gap: 32px; margin-top: 30px; flex-wrap: wrap; }
+  .hero-stat .num { font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; color: #fff; }
+  .hero-stat .lbl { font-size: 0.73rem; color: rgba(255,255,255,0.5); margin-top: 2px; }
+  .hero-img { flex: 0 0 400px; display: flex; align-items: center; justify-content: center; }
+  .hero-img img { width: 100%; max-width: 400px; filter: drop-shadow(0 20px 50px rgba(0,0,0,0.5)); animation: floatBike 4s ease-in-out infinite; }
+  @keyframes floatBike { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+  /* STATS STRIP */
+  .stats-strip { background: linear-gradient(90deg, var(--teal-dark), var(--teal)); color: #fff; }
+  .stats-inner { max-width: 1260px; margin: auto; display: flex; justify-content: space-around; padding: 20px 28px; flex-wrap: wrap; gap: 16px; }
+  .stat { text-align: center; }
+  .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 1px; display: block; }
+  .stat-label { font-size: 0.76rem; opacity: .75; }
+
+  /* SECTIONS */
+  .section-wrap { max-width: 1260px; margin: auto; padding: 48px 28px 28px; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+  .section-header h2 { font-size: 1.48rem; font-weight: 700; }
+  .see-all { color: var(--teal); font-weight: 600; font-size: 0.88rem; text-decoration: none; transition: opacity .2s; }
+  .see-all:hover { opacity: .75; }
+
+  /* TABS */
+  .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 28px; overflow-x: auto; }
+  .tab { padding: 9px 20px; font-size: 0.84rem; font-weight: 600; color: var(--muted); cursor: pointer; border-bottom: 3px solid transparent; margin-bottom: -2px; transition: color .2s, border-color .2s; text-transform: uppercase; letter-spacing: .4px; white-space: nowrap; }
+  .tab.active { color: var(--teal); border-bottom-color: var(--teal); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* BIKES GRID */
+  .bikes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 20px; }
+  .bike-card { background: var(--white); border-radius: 14px; border: 1px solid var(--border); overflow: hidden; transition: box-shadow .25s, transform .25s; cursor: pointer; position: relative; display: flex; flex-direction: column; justify-content: space-between; }
+  .bike-card:hover { box-shadow: var(--shadow-hover); transform: translateY(-5px); }
+  .card-img-wrap { background: var(--card-bg); height: 196px; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: hidden; }
+  .card-img-wrap img { max-height: 152px; max-width: 100%; object-fit: contain; transition: transform .35s; }
+  .bike-card:hover .card-img-wrap img { transform: scale(1.07); }
+  .badge { position: absolute; top: 12px; left: 12px; color: #fff; font-size: 0.68rem; font-weight: 700; padding: 3px 9px; border-radius: 20px; letter-spacing: .4px; text-transform: uppercase; z-index: 2; }
+  .badge.electric { background: var(--teal); }
+  .badge.hot { background: var(--accent); }
+  .badge.upcoming { background: #7c3aed; }
+  .card-body { padding: 16px 18px 18px; flex-grow: 1; display: flex; flex-direction: column; justify-content: space-between; }
+  .bike-name { font-size: 0.97rem; font-weight: 700; margin-bottom: 4px; }
+  .bike-price { font-size: 1.08rem; font-weight: 700; }
+  .bike-price span { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
+  .price-note { font-size: 0.74rem; color: var(--muted); margin-bottom: 14px; }
+  .btn-outline { display: block; width: 100%; border: 1.5px solid var(--teal); color: var(--teal); background: transparent; border-radius: 8px; padding: 9px 0; font-size: 0.84rem; font-weight: 600; cursor: pointer; text-align: center; font-family: 'DM Sans', sans-serif; transition: background .2s, color .2s; margin-top: auto; }
+  .btn-outline:hover { background: var(--teal); color: #fff; }
+
+  /* SEARCH RESULTS AREA */
+  .search-results-section { display: none; background: #eef2f5; border-radius: 16px; padding: 24px; margin-bottom: 30px; border: 2px dashed var(--teal); }
+
+  /* BRANDS */
+  .brands-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--white); }
+  .brand-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 12px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); cursor: pointer; transition: background .2s; gap: 10px; }
+  .brand-cell:hover { background: #f0faf8; }
+  .brand-logo { height: 40px; max-width: 96px; object-fit: contain; }
+  .brand-name { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+
+  /* DETAILS MODAL OVERLAY */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center; z-index: 1000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+  .modal-overlay.active { opacity: 1; pointer-events: auto; }
+  .modal-box { background: var(--white); padding: 32px; border-radius: 16px; max-width: 500px; width: 90%; box-shadow: 0 20px 50px rgba(0,0,0,0.3); transform: translateY(-20px); transition: transform 0.3s ease; text-align: center; position: relative; }
+  .modal-overlay.active .modal-box { transform: translateY(0); }
+  .modal-close { position: absolute; top: 16px; right: 20px; font-size: 1.8rem; color: var(--muted); cursor: pointer; background: none; border: none; }
+  .modal-close:hover { color: var(--text); }
+  .modal-img { max-height: 180px; max-width: 100%; object-fit: contain; margin-bottom: 20px; }
+  .modal-title { font-size: 1.6rem; font-weight: 700; margin-bottom: 8px; color: var(--text); }
+  .modal-price { font-size: 1.3rem; font-weight: 700; color: var(--teal); margin-bottom: 16px; }
+  .modal-desc { font-size: 0.95rem; color: var(--muted); line-height: 1.6; margin-bottom: 24px; }
+
+  /* FOOTER */
+  footer { background: #111827; color: rgba(255,255,255,0.65); padding: 48px 28px 24px; margin-top: 48px; }
+  .footer-inner { max-width: 1260px; margin: auto; display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 36px; margin-bottom: 32px; }
+  .footer-brand p { margin-top: 10px; font-size: 0.84rem; line-height: 1.65; max-width: 250px; }
+  footer h4 { color: #fff; font-size: 0.86rem; font-weight: 700; margin-bottom: 14px; }
+  footer ul { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  footer ul a { color: rgba(255,255,255,0.55); text-decoration: none; font-size: 0.83rem; transition: color .2s; }
+  footer ul a:hover { color: var(--teal-light); }
+  .footer-bottom { max-width: 1260px; margin: auto; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 18px; display: flex; justify-content: space-between; font-size: 0.78rem; flex-wrap: wrap; gap: 8px; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a class="logo" href="#">Bike<span>Zone</span></a>
+    <ul class="nav-links">
+      <li><a href="#" onclick="scrollToSection('.section-wrap')">New Bikes</a></li>
+      <li><a href="#" onclick="alert('Used Bikes section coming soon!')">Used Bikes</a></li>
+      <li><a href="#" onclick="alert('Comparison engine updating!')">Compare</a></li>
+      <li><a href="#" onclick="document.getElementById('tabButton-electric').click(); scrollToSection('#featuredTabs')">Electric</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="btn-ghost" onclick="alert('Sign In Panel coming soon!')">Sign In</button>
+      <button class="btn-primary" onclick="alert('Redirecting to vehicle verification portal...')">Sell Your Bike</button>
+    </div>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-inner">
+    <div class="hero-text">
+      <div class="hero-tag">🏍️ India's Largest Dynamic Bike Portal</div>
+      <h1>Find Your<br><span>Perfect Ride</span></h1>
+      <p>Explore 50+ bikes instantly from India's favorite manufacturers. Compare prices, specs and search dynamically.</p>
+      <div class="hero-search">
+        <input type="text" id="searchInput" placeholder="Search by brand, name or keyword (e.g., Pulsar, KTM, Royal Enfield)…" />
+        <button onclick="executeSearch()">Search</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num" id="statBikeCount">50+</div><div class="lbl">Bikes Maintained</div></div>
+        <div class="hero-stat"><div class="num">9+</div><div class="lbl">Major Brands Loaded</div></div>
+        <div class="hero-stat"><div class="num">10L+</div><div class="lbl">Happy Riders</div></div>
+      </div>
+    </div>
+    <div class="hero-img">
+      <img src="https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80" alt="Featured Bike">
+    </div>
+  </div>
+</div>
+
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat"><span class="stat-num">50+ Verified</span><span class="stat-label">Bike Systems</span></div>
+    <div class="stat"><span class="stat-num">9 Brands</span><span class="stat-label">Full Coverage</span></div>
+    <div class="stat"><span class="stat-num">100% Works</span><span class="stat-label">Details &amp; Filters</span></div>
+    <div class="stat"><span class="stat-num">₹50K–12L</span><span class="stat-labelPrice">Indian Catalog Range</span></div>
+  </div>
+</div>
+
+<div class="section-wrap">
+  
+  <div id="searchPanel" class="search-results-section">
+    <div class="section-header">
+      <h2 id="searchTitle">Search Results</h2>
+      <a href="#" class="see-all" onclick="closeSearchPanel(event)">Clear Search ×</a>
+    </div>
+    <div class="bikes-grid" id="searchResultsGrid"></div>
+  </div>
+
+  <div class="section-header">
+    <h2>Featured Bikes Catalog</h2>
+  </div>
+  
+  <div class="tabs" id="featuredTabs">
+    <div class="tab active" id="tabButton-trending" onclick="switchTab(this,'trending')">Trending</div>
+    <div class="tab" id="tabButton-popular" onclick="switchTab(this,'popular')">Popular</div>
+    <div class="tab" id="tabButton-electric" onclick="switchTab(this,'electric')">Electric Scooter/Bike</div>
+    <div class="tab" id="tabButton-upcoming" onclick="switchTab(this,'upcoming')">Upcoming Launches</div>
+  </div>
+
+  <div id="tab-trending" class="bikes-grid tab-panel"></div>
+  <div id="tab-popular" class="bikes-grid tab-panel" style="display:none"></div>
+  <div id="tab-electric" class="bikes-grid tab-panel" style="display:none"></div>
+  <div id="tab-upcoming" class="bikes-grid tab-panel" style="display:none"></div>
+</div>
+
+<div class="section-wrap" style="padding-bottom:52px">
+  <div class="section-header">
+    <h2>Browse Bikes By Brand Ecosystem</h2>
+  </div>
+  <div class="brands-grid" id="brandContainer">
+    </div>
+</div>
+
+<div class="modal-overlay" id="detailModal" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <img src="" id="modalImg" class="modal-img" alt="Product Image">
+    <h3 id="modalTitle" class="modal-title">Bike Name</h3>
+    <div id="modalPrice" class="modal-price">Price details</div>
+    <p id="modalDesc" class="modal-desc">Specification descriptive texts will generate here dynamically.</p>
+    <button class="btn-primary" style="width:100%" onclick="alert('Booking confirmed! Test ride coordination agent will contact you shortly.')">Book Test Ride/Get Quote</button>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a class="logo" href="#" style="color:var(--teal-light)">Bike<span style="color:var(--accent)">Zone</span></a>
+      <p>India's ultimate comprehensive mock system platform designed for high-density multi-brand bike queries.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 BikeZone Engine. All Rights Reserved.</span>
+  </div>
+</footer>
+
+<script>
+  // COMPLETE 50+ MASTER VEHICLE OBJECT MATRIX DATA ARRAY (52 entries total)
+  const MASTER_BIKE_DATABASE = [
+    // --- BAJAJ MOTOR CO ---
+    { name: 'Bajaj Pulsar N160', brand: 'Bajaj', price: '₹ 1,16,501', type: 'trending', badge: 'hot', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80', desc: 'Premium aggressive 160cc street segment weapon fitted with dual channel ABS mechanics.' },
+    { name: 'Bajaj Chetak Premium', brand: 'Bajaj', price: '₹ 1,15,900', type: 'electric', badge: 'electric', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/194471/chetak-right-side-view-4.png?isig=0&q=80', desc: 'All-metal premium electric variant featuring sturdy craftsmanship, high durability, and app integration.' },
+    { name: 'Bajaj Pulsar 125', brand: 'Bajaj', price: '₹ 84,200', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80', desc: 'The absolute legendary standard starter commuter bringing sports fairing design within budget limits.' },
+    { name: 'Bajaj Pulsar NS200 2026', brand: 'Bajaj', price: '₹ 1,58,000', type: 'upcoming', badge: 'upcoming', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80', desc: 'Next-generation peripheral perimeter frame naked sport build featuring inverted front forks.' },
+    { name: 'Bajaj Dominar 400', brand: 'Bajaj', price: '₹ 2,30,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80', desc: 'Long distance touring performance motorcycle packing powerful liquid cooled DOHC engineering.' },
+    { name: 'Bajaj Platina 110', brand: 'Bajaj', price: '₹ 70,400', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80', desc: 'Incredible real-world commuter standard absolute king of mileage offering Comfortec spring tech.' },
+
+    // --- HERO MOTOCORP ---
+    { name: 'Hero Xtreme 160R', brand: 'Hero', price: '₹ 1,07,142', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/127127/xtreme-right-side-view-4.png?isig=0&q=80', desc: 'Super lightweight naked agile structure built for crisp instantaneous city throttle dynamics.' },
+    { name: 'Hero Xtreme 125R', brand: 'Hero', price: '₹ 92,127', type: 'popular', badge: 'hot', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/169073/xtreme-125r-right-side-view-5.png?isig=0&q=80', desc: 'Stunning premium styling approach inside consumer daily high mileage commuter engine structures.' },
+    { name: 'Hero Xtreme 160R 4V', brand: 'Hero', price: '₹ 1,34,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/150591/xtreme-160r-4v-right-side-view-2.png?isig=0&q=80', desc: 'Upgraded multi-valve motor setup engineered to drastically enhance top-end cruising performance stability.' },
+    { name: 'Hero Splendor Plus', brand: 'Hero', price: '₹ 75,400', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/127127/xtreme-right-side-view-4.png?isig=0&q=80', desc: 'India\'s largest selling iconic legendary standard machine dependable across decades.' },
+    { name: 'Hero HF Deluxe', brand: 'Hero', price: '₹ 62,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/127127/xtreme-right-side-view-4.png?isig=0&q=80', desc: 'Simple robust construction providing affordable transportation to millions with advanced i3S engine tech.' },
+    { name: 'Hero Karizma XMR', brand: 'Hero', price: '₹ 1,80,000', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/150591/xtreme-160r-4v-right-side-view-2.png?isig=0&q=80', desc: 'Modern fully faired revival model sport chassis equipped with liquid cooling and aggressive lighting.' },
+    { name: 'Hero XPulse 200 4V', brand: 'Hero', price: '₹ 1,47,000', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/127127/xtreme-right-side-view-4.png?isig=0&q=80', desc: 'The standard multi-terrain off-roading entry setup highly chosen by adventure enthusiasts.' },
+    { name: 'Hero Mavrick 440', brand: 'Hero', price: '₹ 1,99,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/150591/xtreme-160r-4v-right-side-view-2.png?isig=0&q=80', desc: 'High displacement torque cruiser offering authoritative stance, road presence, and premium exhaust audio.' },
+    { name: 'Hero Vida V1 Plus', brand: 'Hero', price: '₹ 1,02,700', type: 'electric', badge: 'electric', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/196993/s1-x-left-side-view-3.png?isig=0&q=80', desc: 'Hero modular eco-scooter system built around dual removable battery architecture matrices.' },
+    { name: 'Hero XPulse 210', brand: 'Hero', price: '₹ 1,75,000', type: 'upcoming', badge: 'upcoming', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/127127/xtreme-right-side-view-4.png?isig=0&q=80', desc: 'Highly anticipated larger liquid cooled motor upgrade variant targeted at cross country tracks.' },
+
+    // --- TVS MOTOR CO ---
+    { name: 'TVS iQube S', brand: 'TVS', price: '₹ 1,13,245', type: 'trending', badge: 'electric', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/202879/iqube-right-side-view-66.png?isig=0&q=80', desc: 'Highly practical smart home connected family electric scooter with interactive colorful TFT screen displays.' },
+    { name: 'TVS Apache RTR 160 4V', brand: 'TVS', price: '₹ 1,24,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/202879/iqube-right-side-view-66.png?isig=0&q=80', desc: 'Track-derived naked street machine boasting segmented multi-ride driving profiles.' },
+    { name: 'TVS Raider 125', brand: 'TVS', price: '₹ 95,200', type: 'trending', badge: 'hot', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/202879/iqube-right-side-view-66.png?isig=0&q=80', desc: 'Futuristic high efficiency digital display commuter with multi-mode performance tuning switches.' },
+    { name: 'TVS Jupiter 110', brand: 'TVS', price: '₹ 74,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/202879/iqube-right-side-view-66.png?isig=0&q=80', desc: 'Mass market family balance convenience machine bringing maximum boot spacing structural setup.' },
+    { name: 'TVS NTORQ 125 Race XP', brand: 'TVS', price: '₹ 97,000', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/202879/iqube-right-side-view-66.png?isig=0&q=80', desc: 'Hyper response sport tuned scooter boasting voice command system modules and tracking mechanics.' },
+    { name: 'TVS Ronin', brand: 'TVS', price: '₹ 1,49,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/202879/iqube-right-side-view-66.png?isig=0&q=80', desc: 'Modern asymmetric custom cruiser layout engineered perfectly for multi-terrain versatility.' },
+    { name: 'TVS Apache RR 310', brand: 'TVS', price: '₹ 2,72,000', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/202879/iqube-right-side-view-66.png?isig=0&q=80', desc: 'Flagship race track aerodynamic supersport design matching exceptional high speed stability controllers.' },
+    { name: 'TVS Apache RTR 310 Naked', brand: 'TVS', price: '₹ 2,43,000', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/202879/iqube-right-side-view-66.png?isig=0&q=80', desc: 'Hyper naked streetfighter packing climate controlled seats, cornering cruise control, and multi-axis IMU setup.' },
+    { name: 'TVS iQube ST Extended', brand: 'TVS', price: '₹ 1,85,000', type: 'upcoming', badge: 'upcoming', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/202879/iqube-right-side-view-66.png?isig=0&q=80', desc: 'Next generation large storage flagship long range electric concept coming soon to dealerships.' },
+
+    // --- HONDA MOTORCYCLE ---
+    { name: 'Honda Activa 6G', brand: 'Honda', price: '₹ 76,600', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/194471/chetak-right-side-view-4.png?isig=0&q=80', desc: 'The ultimate default choice metal body silent start scooter configuration.' },
+    { name: 'Honda Shine 125', brand: 'Honda', price: '₹ 80,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/127127/xtreme-right-side-view-4.png?isig=0&q=80', desc: 'Ultra smooth 5 speed refinement machine widely celebrated for high reliable mechanical durability.' },
+    { name: 'Honda SP125', brand: 'Honda', price: '₹ 86,000', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/127127/xtreme-right-side-view-4.png?isig=0&q=80', desc: 'Sharper aggressively styled iteration of the legendary smooth reliable platform adding full digital instrument clusters.' },
+    { name: 'Honda CB350 Hness', brand: 'Honda', price: '₹ 2,10,000', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80', desc: 'Classic thumping layout cruiser bringing slipper clutches and smartphone sound control loops.' },
+    { name: 'Honda CB200X', brand: 'Honda', price: '₹ 1,47,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/127127/xtreme-right-side-view-4.png?isig=0&q=80', desc: 'Urban adventure tourer configuration with knuckle guards and tough upraised handlebars.' },
+    { name: 'Honda Unicorn 160', brand: 'Honda', price: '₹ 1,10,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/127127/xtreme-right-side-view-4.png?isig=0&q=80', desc: 'Timeless structural execution highly popular for absolute ride comfort and soft mono-shock suspension profiles.' },
+    { name: 'Honda CB300F', brand: 'Honda', price: '₹ 1,70,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80', desc: 'Aggressive street naked fighter with USD front forks and highly tractive assist clutches.' },
+    { name: 'Honda Activa EV', brand: 'Honda', price: '₹ 1,10,000', type: 'upcoming', badge: 'upcoming', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/194471/chetak-right-side-view-4.png?isig=0&q=80', desc: 'The upcoming ultimate electronic conversion from Honda expected to disrupt target electric metrics.' },
+
+    // --- YAMAHA ---
+    { name: 'Yamaha MT-15 V2', brand: 'Yamaha', price: '₹ 1,68,000', type: 'trending', badge: 'hot', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80', desc: 'The Dark Warrior hyper responsive street machine packing liquid cooling and VVA variable valve systems.' },
+    { name: 'Yamaha R15 V4', brand: 'Yamaha', price: '₹ 1,82,000', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/150591/xtreme-160r-4v-right-side-view-2.png?isig=0&q=80', desc: 'Legendary track style aerodynamic performance entry motorcycle with traction controllers and quickshifters.' },
+    { name: 'Yamaha FZ-S FI V4', brand: 'Yamaha', price: '₹ 1,29,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80', desc: 'Muscular street fighter configuration highly chosen for excellent real-world balance handling.' },
+    { name: 'Yamaha Aerox 155', brand: 'Yamaha', price: '₹ 1,48,000', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/202879/iqube-right-side-view-66.png?isig=0&q=80', desc: 'High octane liquid cooled maxi scooter bringing racing sport genetics into scooter frames.' },
+    { name: 'Yamaha RayZR 125 FI', brand: 'Yamaha', price: '₹ 85,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/194471/chetak-right-side-view-4.png?isig=0&q=80', desc: 'Stealth sharp design lightweight smart hybrid scooter utilizing power assist battery systems.' },
+    { name: 'Yamaha NMAX 155', brand: 'Yamaha', price: '₹ 1,60,000', type: 'upcoming', badge: 'upcoming', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/202879/iqube-right-side-view-66.png?isig=0&q=80', desc: 'Premium maxi-scooter packing massive under-seat capacity and central tech integration panels.' },
+
+    // --- ROYAL ENFIELD ---
+    { name: 'RE Classic 350', brand: 'Royal Enfield', price: '₹ 1,93,000', type: 'trending', badge: 'hot', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80', desc: 'The definitive royal retro classic standard machine utilizing advanced smooth J-series balancer engines.' },
+    { name: 'RE Hunter 350', brand: 'Royal Enfield', price: '₹ 1,50,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80', desc: 'The agile, compact roadster model variant engineered specifically for youthful city commuters.' },
+    { name: 'RE Bullet 350', brand: 'Royal Enfield', price: '₹ 1,74,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80', desc: 'The historic timeless absolute vintage icon continuing authentic design language with new age safety.' },
+    { name: 'RE Himalayan 450', brand: 'Royal Enfield', price: '₹ 2,85,000', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/127127/xtreme-right-side-view-4.png?isig=0&q=80', desc: 'Advanced liquid cooled Sherpa 450 tourer holding ride-by-wire and integrated navigation screens.' },
+    { name: 'RE Continental GT 650', brand: 'Royal Enfield', price: '₹ 3,19,000', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/150591/xtreme-160r-4v-right-side-view-2.png?isig=0&q=80', desc: 'Twin cylinder pure classic cafe racer delivering roaring exhaust sound loops and high performance.' },
+    { name: 'RE Interceptor 650', brand: 'Royal Enfield', price: '₹ 3,03,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/150591/xtreme-160r-4v-right-side-view-2.png?isig=0&q=80', desc: 'Comfortable retro roadster platform driven by powerful 648cc parallel twin parallel power plants.' },
+    { name: 'RE Classic Electric', brand: 'Royal Enfield', price: '₹ 2,50,000', type: 'upcoming', badge: 'upcoming', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/196993/s1-x-left-side-view-3.png?isig=0&q=80', desc: 'Historical retro design language meeting cutting edge heavy frame electric battery tech arrays.' },
+
+    // --- OTHER BRANDS (OLA, KTM, SUZUKI, KAWASAKI) ---
+    { name: 'OLA S1 X', brand: 'OLA', price: '₹ 89,957', type: 'electric', badge: 'electric', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/196993/s1-x-left-side-view-3.png?isig=0&q=80', desc: 'High range capabilities structured inside an ultra affordable mass entry electric platform.' },
+    { name: 'OLA S1 Pro Gen 2', brand: 'OLA', price: '₹ 1,29,999', type: 'electric', badge: 'electric', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/196993/s1-x-left-side-view-3.png?isig=0&q=80', desc: 'Hyper-performance electric variant packing blistering cruise speeds, smart map navigation, and music playback.' },
+    { name: 'River Indie SUV', brand: 'River', price: '₹ 1,53,894', type: 'electric', badge: 'electric', src: 'https://imgd.aeplcdn.com/183651/indie-right-side-view-2.png?isig=0&q=80', desc: 'The specialized heavy storage SUV variant of multi utility robust electric transportation.' },
+    { name: 'KTM Duke 200', brand: 'KTM', price: '₹ 1,96,000', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/124645/pulsar-n160-right-side-view-34.png?isig=0&q=80', desc: 'High revving naked street master delivering unmatched power to weight ratios inside its class.' },
+    { name: 'KTM RC 390', brand: 'KTM', price: '₹ 3,18,000', type: 'trending', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/150591/xtreme-160r-4v-right-side-view-2.png?isig=0&q=80', desc: 'Pure premium track configuration machine built around stellar supersport control packages.' },
+    { name: 'Suzuki Access 125', brand: 'Suzuki', price: '₹ 79,800', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/476x268/n/cw/ec/194471/chetak-right-side-view-4.png?isig=0&q=80', desc: 'Class-leading elegant scooter highly preferred for retro styling balance and reliable long term storage.' },
+    { name: 'Kawasaki Ninja 300', brand: 'Kawasaki', price: '₹ 3,43,000', type: 'popular', badge: '', src: 'https://imgd.aeplcdn.com/1056x594/n/cw/ec/150591/xtreme-160r-4v-right-side-view-2.png?isig=0&q=80', desc: 'Smooth parallel twin high end performance machine offering racing inheritance with great comfort lines.' }
+  ];
+
+  // UNIQUE REGISTERED BRANDS FOR SYSTEM GENERATION
+  const BRANDS = ['Bajaj', 'Hero', 'TVS', 'Honda', 'Yamaha', 'Royal Enfield', 'OLA', 'KTM', 'Suzuki', 'Kawasaki'];
+
+  // INITIALIZE DATA MANAGEMENT SYSTEMS ON PAGE LOAD
+  window.onload = function() {
+    renderMainCatalog();
+    renderBrandGrid();
+    document.getElementById('statBikeCount').innerText = MASTER_BIKE_DATABASE.length + "+";
+  };
+
+  // MAIN GRID GENERATOR FUNCTION
+  function renderMainCatalog() {
+    // Clear old structures
+    document.getElementById('tab-trending').innerHTML = '';
+    document.getElementById('tab-popular').innerHTML = '';
+    document.getElementById('tab-electric').innerHTML = '';
+    document.getElementById('tab-upcoming').innerHTML = '';
+
+    // Automatically sort database items directly into their relative grids
+    MASTER_BIKE_DATABASE.forEach(bike => {
+      const cardHTML = buildCardComponent(bike);
+      
+      if (bike.type === 'trending') document.getElementById('tab-trending').innerHTML += cardHTML;
+      if (bike.type === 'popular') document.getElementById('tab-popular').innerHTML += cardHTML;
+      if (bike.type === 'electric') document.getElementById('tab-electric').innerHTML += cardHTML;
+      if (bike.type === 'upcoming') document.getElementById('tab-upcoming').innerHTML += cardHTML;
+    });
+  }
+
+  // REUSABLE CARD HTML BUILDER COMPONENT
+  function buildCardComponent(bike) {
+    const badgeHTML = bike.badge ? `<div class="badge ${bike.badge}">${bike.badge}</div>` : '';
+    return `
+      <div class="bike-card" onclick="showDetails('${bike.name}', '${bike.price}', '${bike.src}', '${bike.desc}')">
+        ${badgeHTML}
+        <div class="card-img-wrap"><img src="${bike.src}" alt="${bike.name}"></div>
+        <div class="card-body">
+          <div>
+            <div class="bike-name">${bike.name}</div>
+            <div class="bike-price">${bike.price} <span>Onwards</span></div>
+            <div class="price-note">Brand: ${bike.brand} | Spec Option</div>
+          </div>
+          <button class="btn-outline" onclick="event.stopPropagation(); alert('Estimated On-Road price for ${bike.name} is updating live!')">Check On-Road Price</button>
+        </div>
+      </div>`;
+  }
+
+  // BRAND LOGO BINDING BUILDER ENGINE
+  function renderBrandGrid() {
+    const brandGrid = document.getElementById('brandContainer');
+    brandGrid.innerHTML = '';
+    
+    BRANDS.forEach(brand => {
+      brandGrid.innerHTML += `
+        <div class="brand-cell" onclick="triggerBrandSearch('${brand}')">
+          <span class="brand-name" style="font-size: 1.1rem; color: var(--teal); font-weight:700;">${brand}</span>
+          <span style="font-size: 0.7rem; color: var(--muted)">View Models</span>
+        </div>`;
+    });
+  }
+
+  // TAB SWITCHER SYSTEM
+  function switchTab(el, id) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    
+    document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
+    
+    const panel = document.getElementById('tab-' + id);
+    if(panel) panel.style.display = 'grid';
+  }
+
+  // FULL DETAILS MODAL COMPONENT ENGINE
+  function showDetails(name, price, imgUrl, description) {
+    document.getElementById('modalTitle').innerText = name;
+    document.getElementById('modalPrice').innerText = price + " (Avg Ex-Showroom)";
+    document.getElementById('modalDesc').innerText = description;
+    document.getElementById('modalImg').src = imgUrl;
+    document.getElementById('detailModal').classList.add('active');
+  }
+
+  function closeModal() {
+    document.getElementById('detailModal').classList.remove('remove');
+    document.getElementById('detailModal').classList.remove('active');
+  }
+
+  // ENGINE SEARCH PATTERN ALGORITHM
+  function executeSearch() {
+    const query = document.getElementById('searchInput').value.trim().toLowerCase();
+    if (!query) {
+      alert('Please enter a vehicle brand or model keyword to execute search processing.');
+      return;
+    }
+
+    const filtered = MASTER_BIKE_DATABASE.filter(bike => 
+      bike.name.toLowerCase().includes(query) || bike.brand.toLowerCase().includes(query)
+    );
+    
+    const grid = document.getElementById('searchResultsGrid');
+    const panel = document.getElementById('searchPanel');
+    
+    grid.innerHTML = ''; 
+
+    if (filtered.length === 0) {
+      document.getElementById('searchTitle').innerText = `No results found for "${document.getElementById('searchInput').value}"`;
+      grid.innerHTML = '<p style="grid-column: 1/-1; padding: 20px; color: var(--muted)">No matching system options found. Try searching popular keywords like "Pulsar", "Apache", "KTM", or "RE".</p>';
+    } else {
+      document.getElementById('searchTitle').innerText = `Search Results (${filtered.length})`;
+      filtered.forEach(bike => {
+        grid.innerHTML += buildCardComponent(bike);
+      });
+    }
+    
+    panel.style.display = 'block';
+    scrollToSection('#searchPanel');
+  }
+
+  function triggerBrandSearch(brandName) {
+    document.getElementById('searchInput').value = brandName;
+    executeSearch();
+  }
+
+  function closeSearchPanel(e) {
+    e.preventDefault();
+    document.getElementById('searchPanel').style.display = 'none';
+    document.getElementById('searchInput').value = '';
+  }
+
+  function scrollToSection(selector) {
+    document.querySelector(selector).scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // Hotkey keyup engine optimization trigger 
+  document.getElementById('searchInput').addEventListener('keyup', function(e) {
+    if (e.key === 'Enter') executeSearch();
+  });
+</script>
+</body>
+</html>

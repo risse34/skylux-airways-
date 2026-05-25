@@ -1,0 +1,62 @@
+body {
+  margin: 0;
+  font-family: 'Orbitron', sans-serif;
+  background: #000;
+  color: #fff;
+  overflow-x: hidden;
+}
+
+.hero {
+  position: relative;
+  height: 100vh;
+  background: radial-gradient(circle at center, #111, #000);
+}
+
+.hero-content {
+  position: absolute;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+
+h1 {
+  font-size: 4rem;
+  color: #e10600; /* Ferrari red */
+  text-shadow: 0 0 20px #ff0000;
+}
+
+.cta {
+  padding: 1rem 2rem;
+  border: none;
+  background: #e10600;
+  color: #fff;
+  font-size: 1.2rem;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.cta:hover {
+  background: #ff1a1a;
+  box-shadow: 0 0 20px #ff0000;
+}
+
+.glow {
+  animation: glowPulse 2s infinite alternate;
+}
+
+@keyframes glowPulse {
+  from { box-shadow: 0 0 10px #e10600; }
+  to { box-shadow: 0 0 30px #e10600; }
+}
+
+.stats {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 2rem;
+}
+
+.stat {
+  font-size: 2rem;
+  color: silver;
+}
